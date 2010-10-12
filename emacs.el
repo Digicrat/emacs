@@ -70,12 +70,18 @@
   ;; Your init file should contain only one such instance.
   ;; If there is more than one, they won't work right.
  '(c-basic-offset 3)
- '(c-default-style (quote ((c-mode . "stroustrup") (java-mode . "java")
-(c++-mode . "stroustrup") (other . "gnu"))))
+ '(c-default-style (quote ((c-mode . "stroustrup") (java-mode . "java") (c++-mode . "stroustrup") (other . "gnu"))))
  '(c-echo-syntactic-information-p t)
  '(c-font-lock-extra-types (quote ("\\sw+_type")))
  '(c-tab-always-indent t)
  '(indent-tabs-mode nil)
+ '(inhibit-startup-screen t)
  '(ps-printer-name-option "-d")
  '(scroll-bar-mode (quote right))
  '(tab-width 4))
+(custom-set-faces
+  ;; custom-set-faces was added by Custom.
+  ;; If you edit it by hand, you could mess it up, so be careful.
+  ;; Your init file should contain only one such instance.
+  ;; If there is more than one, they won't work right.
+ )
