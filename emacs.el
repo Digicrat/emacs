@@ -45,6 +45,9 @@
 
 ;;;;;;;;;;;;;; Preferences ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
+;; Auto Reload Tags files without prompt
+(setq-default tags-revert-without-query t)
+
 ;; Show Current Function Name in Buffer
 (which-function-mode t)
 
