@@ -1,16 +1,45 @@
 ;; Set emacs include directory
-;(defvar emacs-directory "~/emacs/"
+;(defvar emacs-directory "~/Code/emacs/"
 ;	"The directory containing the emacs configuration files.")
 ;(pushnew (expand-file-name emacs-directory) load-path)
-(add-to-list 'load-path "~/emacs/")
+(add-to-list 'load-path "~/Code/emacs/")
 
 ;; Mac Specific options should go in the Aquamacs Preferences.el
 
+;; Enable CUA mode (traditional copy-cut-select keyboard shortcuts)
+(cua-mode t)
+
+;; Matching paren highlighting
+(show-paren-mode 1)
+(column-number-mode 1)
+
+;; Use spaces instead of tabs by default
+(setq-default indent-tabs-mode nil)
+
+;; Show info when matching paren is off screen
+(defadvice show-paren-function
+      (after show-matching-paren-offscreen activate)
+      "If the matching paren is offscreen, show the matching line in the
+        echo area. Has no effect if the character before point is not of
+        the syntax class ')'."
+      (interactive)
+      (let* ((cb (char-before (point)))
+             (matching-text (and cb
+                                 (char-equal (char-syntax cb) ?\) )
+                                 (blink-matching-open))))
+        (when matching-text (message matching-text))))
+
+
+;; Allow desktop-save to restore TRAMP-mode buffers
+(setq desktop-files-not-to-save "^$")
 
 ;;;;;;;;;;;; Custom Commands and Aliases ;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 ;; Custom command to add a shortcut for Find-in-Files aka rgrep, untested
 (global-set-key (kbd "M-s")  'rgrep)
+
+;; Go to line
+(global-set-key "\C-l" 'goto-line)
 
 ;; Switch Buffers
 (global-set-key (kbd "<C-tab>") 'other-window)
@@ -43,6 +72,25 @@
 (global-set-key (kbd "<f3>") 'comment-region)
 (global-set-key (kbd "<S-f3>") 'uncomment-region)
 
+;; Tags: Go to previous location
+(global-set-key (kbd "C-.") 'pop-tag-mark)
+
+;;; PHP Mode
+(require 'php-mode)
+
+;; Non-copy delete word
+(defun delete-word (arg)
+  "Delete characters backward until encountering the beginning of a word.
+With argument ARG, do this that many times."
+  (interactive "p")
+  (delete-region (point) (progn (backward-word arg) (point))))
+(global-set-key (kbd "<C-backspace>") 'delete-word)
+
+;; Diff Tools
+(require 'ediff-trees)
+(global-set-key (kbd "s-SPC") 'ediff-trees-examine-next)
+(global-set-key (kbd "S-s-SPC") 'ediff-trees-examine-previous)
+
 ;;;;;;;;;;;;;; Preferences ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 ;; Auto Reload Tags files without prompt
@@ -50,6 +98,9 @@
 
 ;; Show Current Function Name in Buffer
 (which-function-mode t)
+
+;; .mak files should use Makefile mode
+(add-to-list 'auto-mode-alist '("\\.mak\\'" . makefile-mode))
 
 ;; Use cperl-mode instead of the default perl-mode
 (add-to-list 'auto-mode-alist '("\\.\\([pP][Llm]\\|al\\)\\'" . cperl-mode))
@@ -88,3 +139,11 @@
   ;; Your init file should contain only one such instance.
   ;; If there is more than one, they won't work right.
  )
+
+
+;; Search all open buffers
+(defun my-multi-occur-in-matching-buffers (regexp &optional allbufs)
+  "Show all lines matching REGEXP in all buffers."
+  (interactive (occur-read-primary-args))
+  (multi-occur-in-matching-buffers ".*" regexp))
+(global-set-key (kbd "s-s") 'my-multi-occur-in-matching-buffers)
