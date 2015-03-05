@@ -101,6 +101,7 @@ With argument ARG, do this that many times."
 
 ;; .mak files should use Makefile mode
 (add-to-list 'auto-mode-alist '("\\.mak\\'" . makefile-mode))
+(add-to-list 'auto-mode-alist '("\\.mk\\'" . makefile-mode))
 
 ;; Use cperl-mode instead of the default perl-mode
 (add-to-list 'auto-mode-alist '("\\.\\([pP][Llm]\\|al\\)\\'" . cperl-mode))
@@ -147,3 +148,8 @@ With argument ARG, do this that many times."
   (interactive (occur-read-primary-args))
   (multi-occur-in-matching-buffers ".*" regexp))
 (global-set-key (kbd "s-s") 'my-multi-occur-in-matching-buffers)
+
+
+;; Better unique buffer names (ie: Makefile:a instead of Makefile<2>
+(require 'uniquify)
+(setq uniquify-buffer-name-style 'post-forward )
