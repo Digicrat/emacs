@@ -4,6 +4,23 @@
 ;(pushnew (expand-file-name emacs-directory) load-path)
 (add-to-list 'load-path "~/Code/emacs/")
 
+;; My Melpa-Installed Packages:
+; icicles
+
+;; Melpa Package Manager (requires Emacs >= 24.1)
+;; Originally pointed to http://melpa.milkbox.net/packages/
+(if (and (>= emacs-major-version 24)
+         (>= emacs-minor-version 1))
+  (progn
+    (require 'package)
+    (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
+  )
+  )
+(when (< emacs-major-version 24)
+  ;; For important compatibility libraries like cl-lib
+  (add-to-list 'package-archives '("gnu" . "https://elpa.gnu.org/packages/")))
+(package-initialize)
+
 ;; Mac Specific options should go in the Aquamacs Preferences.el
 
 ;; Enable CUA mode (traditional copy-cut-select keyboard shortcuts)
@@ -60,6 +77,9 @@
 ;; Make the bookmarks persistent ;; @TODO: Check bm.el, additional hooks may be needed
 (setq-default bm-buffer-persistence t)
 
+;; Bookmarks style configuration
+(setq bm-highlight-style 'bm-highlight-only-line)
+
 ;; Bookmarks (TextPad / M$ Visual Studio style) key setup.
 (global-set-key (kbd "<C-f2>") 'bm-toggle)
 (global-set-key (kbd "<f2>") 'bm-next)
@@ -67,13 +87,19 @@
 (global-set-key (kbd "<M-f2>") 'bm-bookmark-show-annotation) ;; Maybe change from Meta to Cmd?
 (global-set-key (kbd "<M-S-f2>") 'bm-bookmark-annotate)
 
+; Bookmark bindings for cases where F-keys don't work reliably
+(global-set-key (kbd "M-O j") 'bm-toggle)  ; Mac Num * key
+(global-set-key (kbd "M-O k") 'bm-next) ; Mac Num +
+(global-set-key (kbd "M-O m") 'bm-previous); Mac Num -
+(global-set-key (kbd "M-O M") 'bm-bookmark-annotate); Mac Num Enter
+(global-set-key (kbd "M-O n") 'bm-bookmark-show-annotation); Mac Num -
 
 ;;; Comment/Uncomment Region (note: may change to a different key later)
 (global-set-key (kbd "<f3>") 'comment-region)
 (global-set-key (kbd "<S-f3>") 'uncomment-region)
 
 ;; Tags: Go to previous location
-(global-set-key (kbd "C-.") 'pop-tag-mark)
+(global-set-key (kbd "M-*") 'pop-tag-mark)
 
 ;;; PHP Mode
 (require 'php-mode)
@@ -119,26 +145,37 @@ With argument ARG, do this that many times."
 
 ;; Configure Global Indentation Styles
 (custom-set-variables
-  ;; custom-set-variables was added by Custom.
-  ;; If you edit it by hand, you could mess it up, so be careful.
-  ;; Your init file should contain only one such instance.
-  ;; If there is more than one, they won't work right.
+ ;; custom-set-variables was added by Custom.
+ ;; If you edit it by hand, you could mess it up, so be careful.
+ ;; Your init file should contain only one such instance.
+ ;; If there is more than one, they won't work right.
  '(c-basic-offset 3)
- '(c-default-style (quote ((c-mode . "stroustrup") (java-mode . "java") (c++-mode . "stroustrup") (other . "gnu"))))
+ '(c-default-style
+   (quote
+    ((c-mode . "stroustrup")
+     (java-mode . "java")
+     (c++-mode . "stroustrup")
+     (other . "gnu"))))
  '(c-echo-syntactic-information-p t)
  '(c-font-lock-extra-types (quote ("\\sw+_type")))
  '(c-tab-always-indent t)
+ '(custom-enabled-themes (quote (tango-dark)))
+ '(ecb-source-path (quote ("~/Code/SPP/dev")))
  '(indent-tabs-mode nil)
  '(inhibit-startup-screen t)
+ '(package-selected-packages
+   (quote
+    (cmake-mode realgud yaml-mode rtags magit logview icicles highlight helm-gtags eyebrowse ecb dumb-jump doremi-frm doremi-cmd csv-mode csv cov)))
  '(ps-printer-name-option "-d")
  '(scroll-bar-mode (quote right))
  '(tab-width 4))
 (custom-set-faces
-  ;; custom-set-faces was added by Custom.
-  ;; If you edit it by hand, you could mess it up, so be careful.
-  ;; Your init file should contain only one such instance.
-  ;; If there is more than one, they won't work right.
- )
+ ;; custom-set-faces was added by Custom.
+ ;; If you edit it by hand, you could mess it up, so be careful.
+ ;; Your init file should contain only one such instance.
+ ;; If there is more than one, they won't work right.
+ '(bm-fringe-persistent-face ((t (:background "brown" :foreground "White"))))
+ '(bm-persistent-face ((t (:background "red" :foreground "White")))))
 
 
 ;; Search all open buffers
@@ -147,3 +184,127 @@ With argument ARG, do this that many times."
   (interactive (occur-read-primary-args))
   (multi-occur-in-matching-buffers ".*" regexp))
 (global-set-key (kbd "s-s") 'my-multi-occur-in-matching-buffers)
+
+
+;; Magit Configuration
+; Fix Diff Highlight Colors
+(eval-after-load 'magit
+  '(progn
+     (set-face-foreground 'magit-diff-add "green3")
+     (set-face-foreground 'magit-diff-del "red3")
+     (unless window-system
+       (set-face-background 'magit-item-highlight "black"))))
+
+
+;; (require 'doremi)
+;; (require 'doremi-cmd)
+;; (require 'doremi-frm)
+;; (autoload 'define-doremi "doremi-mac"
+;;   "Define a Do Re Mi command." nil 'macro)
+
+;;   (defalias 'doremi-prefix (make-sparse-keymap))
+;;   (defvar doremi-map (symbol-function 'doremi-prefix)
+;;     "Keymap for Do Re Mi commands.")
+;;   (define-key global-map "\C-xt" 'doremi-prefix)
+;;   (define-key doremi-map "a" 'doremi-all-faces-fg+)    ; "All"
+;;   (define-key doremi-map "c" 'doremi-bg+)              ; "Color"
+;;   (define-key doremi-map "f" 'doremi-face-fg+)         ; Face"
+;;   (define-key doremi-map "h" 'doremi-frame-height+)
+;;   (define-key doremi-map "t" 'doremi-font+)            ; "Typeface"
+;;   (define-key doremi-map "u" 'doremi-frame-configs+)   ; "Undo"
+;;   (define-key doremi-map "x" 'doremi-frame-horizontally+)
+;;   (define-key doremi-map "y" 'doremi-frame-vertically+)
+;;   (define-key doremi-map "z" 'doremi-font-size+)      ; "Zoom"
+
+
+
+;; Installs keybindings to shift betwen windows
+(global-set-key (kbd "C-c <left>")  'windmove-left)
+(global-set-key (kbd "C-c <right>") 'windmove-right)
+(global-set-key (kbd "C-c <up>")    'windmove-up)
+(global-set-key (kbd "C-c <down>")  'windmove-down)
+
+;; CTags Command
+(defun create-tags (dir-name)
+  "Create tags file."
+  (interactive "DDirectory: ")
+  (cd dir-name)
+  (shell-command
+   "find . -name \"*.[chCH]\" -print | etags -"
+  )
+)
+
+;; ANSI Color Mode
+(autoload 'ansi-color-for-comint-mode-on "ansi-color" nil t)
+(defun display-ansi-colors ()
+  (interactive)
+  (ansi-color-apply-on-region (point-min) (point-max)))
+
+;; Column highlighting
+(require 'column-marker)
+
+;; L3 Event Log Mode
+(define-minor-mode l3-reh-mode
+  "Toggle L3 Event History Log Mode"
+  ;; initial value
+;  nil
+  ;; Mode line text
+  :lighter " L3 Event History"
+  ;; Settings
+  (column-marker-1 54)
+  (column-marker-2 30)
+  (column-marker-3 95)
+  )
+
+; And auto-apply to *.reh files
+(add-hook 'find-file-hook
+          (lambda ()
+            (when (string= (file-name-extension buffer-file-name) "reh")
+              (l3-reh-mode 1))))
+(add-hook 'find-file-hook
+          (lambda ()
+            (when (string= (file-name-extension buffer-file-name) "deh")
+              (l3-reh-mode 1))))
+
+(define-minor-mode l3-rch-mode
+  "Toggle L3 Cmd History Log Mode"
+  ;; initial value
+;  nil
+  ;; Mode line text
+  :lighter " L3 Cmdt History"
+  ;; Settings
+  (column-marker-2 30)
+  )
+
+; And auto-apply to *.reh files
+(add-hook 'find-file-hook
+          (lambda ()
+            (when (string= (file-name-extension buffer-file-name) "rch")
+              (l3-rch-mode 1))))
+(add-hook 'find-file-hook
+          (lambda ()
+            (when (string= (file-name-extension buffer-file-name) "dch")
+              (l3-rch-mode 1))))
+
+; Automatic (subtle) current line highlighting
+(global-hl-line-mode 1)
+(set-face-background hl-line-face "gray11")
+(set-face-foreground 'highlight nil)
+
+;; For xterm colors mode unsupported key bindings:
+(global-set-key (kbd "<select>") 'end-of-line)
+
+
+(global-set-key "\M-H" 'hlt-highlight-symbol)
+
+;; Compilation Mode
+(setq compilation-scroll-output "first-error") ; doesn't seem to work? Does cause us to scroll to end though.
+
+; Jump to first error
+;(setq compilation-auto-jump-to-first-error 1)
+;(setq compilation-auto-jump-to-first-error nil)
+;(setq compilation-skip-threshold 2)
+
+; Always follow symlinks (equivalent to always pressing yes)
+(setq vc-follow-symlinks t)
+(put 'downcase-region 'disabled nil)
