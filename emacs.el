@@ -1,8 +1,54 @@
+;; MELPA Settings for AquaMacs
+;; Melpa
+(require 'package)
+(add-to-list 'package-archives
+                          '("melpa-stable" . "https://stable.melpa.org/packages/") t)
+(package-initialize)
+
+;; To resolve SSL error, RE: https://github.com/davidswelt/aquamacs-emacs/issues/133
+(setenv "PATH" (concat "~/bin.sh:/usr/local/bin:" (getenv "PATH")))`
+(require 'tls)
+(with-eval-after-load 'tls
+                                        ;  (push "/usr/local/etc/libressl/cert.pem" gnutls-trustfiles))
+    (push "~/JHUAPL-MS-Root-CA-05-21-2038-B64-text.cer" gnutls-trustfiles))
+(setq tls-checktrust 'ask)
+
+
 ;; Set emacs include directory
 ;(defvar emacs-directory "~/Code/emacs/"
 ;	"The directory containing the emacs configuration files.")
 ;(pushnew (expand-file-name emacs-directory) load-path)
+; NOTE: This may be deprecated with usage of MELPA, though some legacy packages may need to be updated
 (add-to-list 'load-path "~/Code/emacs/")
+
+;; OSX Specific Bindings
+; TODO: Guard this for Aquamacs only
+(define-key osx-key-mode-map [home] 'beginning-of-line)
+(define-key osx-key-mode-map [end] 'end-of-line)
+;; End OSX
+
+;; Num Pad Navigation Mode (test) - DEBUG IN PROGRESS< keybindings not working
+(define-minor-mode numpad-nav "Toggle Numpad navigation of frames"
+   ;; The initial value.
+      :init-value nil
+      ;; The indicator for the mode line.
+      :lighter " KpNav"
+      ;; Make it a global mode
+      :global
+      ;; The minor mode bindings.
+      :keymap
+      
+      '(([kp-4] . windmove-left)
+        ([kp-6] . windmove-right)
+        ([kp-8] . windmove-up)
+        ([kp-2] . windmove-down)
+        )   
+      :group 'nav)
+
+;(global-set-key (kbd "<kp-4>") 'windmove-left)
+;(global-set-key (kbd "<kp-6>") 'windmove-right)
+;(global-set-key (kbd "<kp-8>") 'windmove-up)
+;(global-set-key (kbd "<kp-2>") 'windmove-down)
 
 ;; My Melpa-Installed Packages:
 ; icicles
@@ -97,9 +143,6 @@
 ;;; Comment/Uncomment Region (note: may change to a different key later)
 (global-set-key (kbd "<f3>") 'comment-region)
 (global-set-key (kbd "<S-f3>") 'uncomment-region)
-
-;; Tags: Go to previous location
-(global-set-key (kbd "M-*") 'pop-tag-mark)
 
 ;;; PHP Mode
 (require 'php-mode)
@@ -314,3 +357,31 @@ With argument ARG, do this that many times."
 (setq vc-follow-symlinks t)
 (put 'downcase-region 'disabled nil)
 
+;; Tags: Go to previous location
+;(global-set-key (kbd "M-*") 'pop-tag-mark)
+
+;; Helm GTAGS (alternate to tradiitonal tags)
+    ;; Enable helm-gtags-mode
+    (add-hook 'c-mode-hook 'helm-gtags-mode)
+    (add-hook 'c++-mode-hook 'helm-gtags-mode)
+    (add-hook 'asm-mode-hook 'helm-gtags-mode)
+
+    ;; Set key bindings
+    (eval-after-load "helm-gtags"
+      '(progn
+         (define-key helm-gtags-mode-map (kbd "M-t") 'helm-gtags-find-tag)
+         (define-key helm-gtags-mode-map (kbd "M-r") 'helm-gtags-find-rtag)
+         (define-key helm-gtags-mode-map (kbd "M-.") 'helm-gtags-find-tag)  ; symbol
+         (define-key helm-gtags-mode-map (kbd "M-g M-p") 'helm-gtags-parse-file)
+         (define-key helm-gtags-mode-map (kbd "C-c <") 'helm-gtags-previous-history)
+         (define-key helm-gtags-mode-map (kbd "C-c >") 'helm-gtags-next-history)
+         (define-key helm-gtags-mode-map (kbd "M-,") 'helm-gtags-pop-stack))
+      )
+
+;; NOTE: Use dtrt-indent for auto-detection of indent mode to deal with existing code
+;; TODO: Ensure that this file cooperates with it and doesn't overwrite . . .
+;; NOTE: Run manually with dtrt-indent-adapt, install package via MELPA
+
+
+;; TODO: Cleanup package management with package:  use-package
+;; SEE https://github.com/jwiegley/use-package
