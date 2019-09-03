@@ -100,7 +100,7 @@
 ;(require 'zoom)
 
 ;; Bookmarks Feature
-(require 'bm)
+(use-package bm :ensure t)
 
 ;; Boookmarks in margin
 (global-set-key (kbd "<left-fringe> <mouse-5>") 'bm-next-mouse)
@@ -133,7 +133,7 @@
 (global-set-key (kbd "<S-f3>") 'uncomment-region)
 
 ;;; PHP Mode
-(require 'php-mode)
+(use-package php-mode :ensure t)
 
 ;; Non-copy delete word
 (defun delete-word (arg)
@@ -144,9 +144,9 @@ With argument ARG, do this that many times."
 (global-set-key (kbd "<C-backspace>") 'delete-word)
 
 ;; Diff Tools
-(require 'ediff-trees)
-(global-set-key (kbd "s-SPC") 'ediff-trees-examine-next)
-(global-set-key (kbd "S-s-SPC") 'ediff-trees-examine-previous)
+;(use-package ediff-trees)
+;(global-set-key (kbd "s-SPC") 'ediff-trees-examine-next)
+;(global-set-key (kbd "S-s-SPC") 'ediff-trees-examine-previous)
 
 ;;;;;;;;;;;;;; Preferences ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -191,7 +191,7 @@ With argument ARG, do this that many times."
  '(c-echo-syntactic-information-p t)
  '(c-font-lock-extra-types (quote ("\\sw+_type")))
  '(c-tab-always-indent t)
- '(custom-enabled-themes (quote (tango-dark)))
+; '(custom-enabled-themes (quote (tango-dark)))
  '(ecb-source-path (quote ("~/Code/SPP/dev")))
  '(indent-tabs-mode nil)
  '(inhibit-startup-screen t)
@@ -219,7 +219,7 @@ With argument ARG, do this that many times."
 
 
 ;; Better unique buffer names (ie: Makefile:a instead of Makefile<2>
-(require 'uniquify)
+(use-package uniquify :ensure t)
 (setq uniquify-buffer-name-style 'post-forward )
 
 ;; Magit Configuration
@@ -276,8 +276,8 @@ With argument ARG, do this that many times."
   (interactive)
   (ansi-color-apply-on-region (point-min) (point-max)))
 
-;; Column highlighting
-(require 'column-marker)
+;; Column highlighting (?)
+;(use-package column-marker)
 
 ;; L3 Event Log Mode
 (define-minor-mode l3-reh-mode
@@ -345,10 +345,10 @@ With argument ARG, do this that many times."
 (setq vc-follow-symlinks t)
 (put 'downcase-region 'disabled nil)
 
-;; Tags: Go to previous location
-;(global-set-key (kbd "M-*") 'pop-tag-mark)
-
 ;; Helm GTAGS (alternate to tradiitonal tags)
+(use-package helm :ensure t)
+(use-package helm-ag :ensure t)
+(use-package helm-gtags :ensure t)
     ;; Enable helm-gtags-mode
     (add-hook 'c-mode-hook 'helm-gtags-mode)
     (add-hook 'c++-mode-hook 'helm-gtags-mode)
