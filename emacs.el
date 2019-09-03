@@ -1,3 +1,7 @@
+;; This configuration has the following dependencies:
+;; sudo apt install global silversearcher-ag  # gtags, used for helm-gtags
+;; M-x package-install use-package   # Allows emacs to auto-install other deps
+
 ;; MELPA Settings for AquaMacs
 ;; (requires Emacs >= 24.1)
 (if (and (>= emacs-major-version 24)
@@ -68,6 +72,7 @@
 (setq-default indent-tabs-mode nil)
 
 ;; Show info when matching paren is off screen
+;; See: https://emacs.stackexchange.com/questions/28525/error-running-timer-show-paren-function-when-displaying-matching-line-in-messa
 (defadvice show-paren-function
       (after show-matching-paren-offscreen activate)
       "If the matching paren is offscreen, show the matching line in the
@@ -78,7 +83,7 @@
              (matching-text (and cb
                                  (char-equal (char-syntax cb) ?\) )
                                  (blink-matching-open))))
-        (when matching-text (message matching-text))))
+        ))
 
 
 ;; Allow desktop-save to restore TRAMP-mode buffers
