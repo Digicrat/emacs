@@ -328,6 +328,7 @@ With argument ARG, do this that many times."
 (use-package helm :ensure t)
 (use-package helm-ag :ensure t)
 (use-package helm-gtags :ensure t)
+
     ;; Enable helm-gtags-mode
     (add-hook 'c-mode-hook 'helm-gtags-mode)
     (add-hook 'c++-mode-hook 'helm-gtags-mode)
@@ -351,4 +352,3 @@ With argument ARG, do this that many times."
 ;; Set automatically for C and Perl modes
 (add-hook 'c-mode-common-hook (lambda() (require 'dtrt-indent) (dtrt-indent-mode t)))
 (add-hook 'perl-mode-common-hook (lambda() (require 'dtrt-indent) (dtrt-indent-mode t)))
-
