@@ -94,15 +94,16 @@
 ;; Custom command to add a shortcut for Find-in-Files aka rgrep, untested
 (global-set-key (kbd "M-s")  'rgrep)
 
+;; And via (helm-)AG.  Prefix with C-u to specify dir
+(global-set-key (kbd "M-S")  `helm-ag)
+
+
 ;; Go to line
 (global-set-key "\C-l" 'goto-line)
 
 ;; Switch Buffers
 (global-set-key (kbd "<C-tab>") 'other-window)
 (global-set-key (kbd "<C-S-tab>") 'other-window)
-
-;; Zoom Text ;; @TODO: Look into alternative zoom libraries, this one resizes windows in an annoying fashion
-;(require 'zoom)
 
 ;; Bookmarks Feature
 (use-package bm :ensure t)
@@ -197,7 +198,6 @@ With argument ARG, do this that many times."
  '(c-font-lock-extra-types (quote ("\\sw+_type")))
  '(c-tab-always-indent t)
 ; '(custom-enabled-themes (quote (tango-dark)))
- '(ecb-source-path (quote ("~/Code/SPP/dev")))
  '(indent-tabs-mode nil)
  '(inhibit-startup-screen t)
  '(package-selected-packages
@@ -236,29 +236,6 @@ With argument ARG, do this that many times."
      (unless window-system
        (set-face-background 'magit-item-highlight "black"))))
 
-
-;; (require 'doremi)
-;; (require 'doremi-cmd)
-;; (require 'doremi-frm)
-;; (autoload 'define-doremi "doremi-mac"
-;;   "Define a Do Re Mi command." nil 'macro)
-
-;;   (defalias 'doremi-prefix (make-sparse-keymap))
-;;   (defvar doremi-map (symbol-function 'doremi-prefix)
-;;     "Keymap for Do Re Mi commands.")
-;;   (define-key global-map "\C-xt" 'doremi-prefix)
-;;   (define-key doremi-map "a" 'doremi-all-faces-fg+)    ; "All"
-;;   (define-key doremi-map "c" 'doremi-bg+)              ; "Color"
-;;   (define-key doremi-map "f" 'doremi-face-fg+)         ; Face"
-;;   (define-key doremi-map "h" 'doremi-frame-height+)
-;;   (define-key doremi-map "t" 'doremi-font+)            ; "Typeface"
-;;   (define-key doremi-map "u" 'doremi-frame-configs+)   ; "Undo"
-;;   (define-key doremi-map "x" 'doremi-frame-horizontally+)
-;;   (define-key doremi-map "y" 'doremi-frame-vertically+)
-;;   (define-key doremi-map "z" 'doremi-font-size+)      ; "Zoom"
-
-
-
 ;; Installs keybindings to shift betwen windows
 (global-set-key (kbd "C-c <left>")  'windmove-left)
 (global-set-key (kbd "C-c <right>") 'windmove-right)
@@ -280,9 +257,6 @@ With argument ARG, do this that many times."
 (defun display-ansi-colors ()
   (interactive)
   (ansi-color-apply-on-region (point-min) (point-max)))
-
-;; Column highlighting (?)
-;(use-package column-marker)
 
 ;; L3 Event Log Mode
 (define-minor-mode l3-reh-mode
@@ -312,7 +286,7 @@ With argument ARG, do this that many times."
   ;; initial value
 ;  nil
   ;; Mode line text
-  :lighter " L3 Cmdt History"
+  :lighter " L3 Cmd History"
   ;; Settings
   (column-marker-2 30)
   )
@@ -371,10 +345,10 @@ With argument ARG, do this that many times."
          (define-key helm-gtags-mode-map (kbd "M-,") 'helm-gtags-pop-stack))
       )
 
-;; NOTE: Use dtrt-indent for auto-detection of indent mode to deal with existing code
-;; TODO: Ensure that this file cooperates with it and doesn't overwrite . . .
-;; NOTE: Run manually with dtrt-indent-adapt, install package via MELPA
+;; Use dtrt-indent for auto-detection of indent mode to deal with existing code
+;; NOTE: Run manually with dtrt-indent-adapt
+(use-package dtrt-indent :ensure t)
+;; Set automatically for C and Perl modes
+(add-hook 'c-mode-common-hook (lambda() (require 'dtrt-indent) (dtrt-indent-mode t)))
+(add-hook 'perl-mode-common-hook (lambda() (require 'dtrt-indent) (dtrt-indent-mode t)))
 
-
-;; TODO: Cleanup package management with package:  use-package
-;; SEE https://github.com/jwiegley/use-package
