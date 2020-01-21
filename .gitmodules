@@ -1,0 +1,3 @@
+[submodule "btt"]
+	path = btt
+	url = git@github.com:Digicrat/btt.git
