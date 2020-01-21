@@ -8,8 +8,8 @@
          (>= emacs-minor-version 1))
   (progn
     (require 'package)
-;    (add-to-list 'package-archives
-;                 '("melpa-stable" . "https://stable.melpa.org/packages/") t)
+    (add-to-list 'package-archives
+                 '("melpa-stable" . "https://stable.melpa.org/packages/") t)
     (add-to-list 'package-archives
                  '("melpa" . "https://melpa.org/packages/") t)
     )
@@ -32,6 +32,7 @@
 (when (string-equal system-type "darwin") ; Mac OS X
 ; OR for Aquamcs-specific: (featurep 'aquamacs)
 
+  ;; TODO: Need second guard for AquaMacs vs standard Emacs
   (define-key osx-key-mode-map [home] 'beginning-of-line)
   (define-key osx-key-mode-map [end] 'end-of-line)
 
@@ -114,9 +115,6 @@
 (global-set-key (kbd "<left-fringe> <mouse-1>") 'bm-toggle-mouse)
 (setq bm-marker 'bm-marker-right) ;; Do we want this?
 
-;; Make the bookmarks persistent ;; @TODO: Check bm.el, additional hooks may be needed
-(setq-default bm-buffer-persistence t)
-
 ;; Bookmarks style configuration
 (setq bm-highlight-style 'bm-highlight-only-line)
 
@@ -126,6 +124,7 @@
 (global-set-key (kbd "<S-f2>") 'bm-previous)
 (global-set-key (kbd "<M-f2>") 'bm-bookmark-show-annotation) ;; Maybe change from Meta to Cmd?
 (global-set-key (kbd "<M-S-f2>") 'bm-bookmark-annotate)
+(global-set-key (kbd "<A-f2>") 'bm-show-all)
 
 ; Bookmark bindings for cases where F-keys don't work reliably
 (global-set-key (kbd "M-O j") 'bm-toggle)  ; Mac Num * key
@@ -137,6 +136,43 @@
 ;;; Comment/Uncomment Region (note: may change to a different key later)
 (global-set-key (kbd "<f3>") 'comment-region)
 (global-set-key (kbd "<S-f3>") 'uncomment-region)
+
+;;;; Setup bookmark persistence
+;; save bookmarks
+         (setq-default bm-buffer-persistence t)
+
+         ;; Loading the repository from file when on start up.
+         (add-hook 'after-init-hook 'bm-repository-load)
+
+         ;; Saving bookmarks
+         (add-hook 'kill-buffer-hook #'bm-buffer-save)
+
+         ;; Saving the repository to file when on exit.
+         ;; kill-buffer-hook is not called when Emacs is killed, so we
+         ;; must save all bookmarks first.
+         (add-hook 'kill-emacs-hook #'(lambda nil
+                                          (bm-buffer-save-all)
+                                          (bm-repository-save)))
+
+         ;; The `after-save-hook' is not necessary to use to achieve persistence,
+         ;; but it makes the bookmark data in repository more in sync with the file
+         ;; state.
+         (add-hook 'after-save-hook #'bm-buffer-save)
+
+;; Restoring bookmarks
+(add-hook 'find-file-hooks   #'bm-buffer-restore)
+(add-hook 'after-revert-hook #'bm-buffer-restore)
+
+;; The `after-revert-hook' is not necessary to use to achieve persistence,
+;; but it makes the bookmark data in repository more in sync with the file
+;; state. This hook might cause trouble when using packages
+;; that automatically reverts the buffer (like vc after a check-in).
+;; This can easily be avoided if the package provides a hook that is
+;; called before the buffer is reverted (like `vc-before-checkin-hook').
+;; Then new bookmarks can be saved before the buffer is reverted.
+;; Make sure bookmarks is saved before check-in (and revert-buffer)
+(add-hook 'vc-before-checkin-hook #'bm-buffer-save)
+
 
 ;;; PHP Mode
 (use-package php-mode :ensure t)
@@ -197,7 +233,7 @@ With argument ARG, do this that many times."
  '(c-echo-syntactic-information-p t)
  '(c-font-lock-extra-types (quote ("\\sw+_type")))
  '(c-tab-always-indent t)
-; '(custom-enabled-themes (quote (tango-dark)))
+ '(custom-enabled-themes (quote (manoj-dark)))
  '(indent-tabs-mode nil)
  '(inhibit-startup-screen t)
  '(package-selected-packages
@@ -224,7 +260,7 @@ With argument ARG, do this that many times."
 
 
 ;; Better unique buffer names (ie: Makefile:a instead of Makefile<2>
-(use-package uniquify :ensure t)
+(use-package uniquify-files :ensure t)
 (setq uniquify-buffer-name-style 'post-forward )
 
 ;; Magit Configuration
@@ -303,8 +339,8 @@ With argument ARG, do this that many times."
 
 ; Automatic (subtle) current line highlighting
 (global-hl-line-mode 1)
-(set-face-background hl-line-face "gray11")
-(set-face-foreground 'highlight nil)
+;(set-face-background hl-line-face "gray11")
+;(set-face-foreground 'highlight nil)
 
 ;; For xterm colors mode unsupported key bindings:
 (global-set-key (kbd "<select>") 'end-of-line)
@@ -352,3 +388,18 @@ With argument ARG, do this that many times."
 ;; Set automatically for C and Perl modes
 (add-hook 'c-mode-common-hook (lambda() (require 'dtrt-indent) (dtrt-indent-mode t)))
 (add-hook 'perl-mode-common-hook (lambda() (require 'dtrt-indent) (dtrt-indent-mode t)))
+
+
+
+(defun top-join-line ()
+  "Join the current line with the line beneath it."
+  (interactive)
+  (delete-indentation 1))
+(global-set-key (kbd "C-^") 'top-join-line)
+
+
+;; markdown-mode
+;; C-c C-c p  to open a preview.  Requires installation of markdown command
+;;  which sometimes needs to be manually configured
+(custom-set-variables
+ '(markdown-command "/usr/local/bin/markdown"))
