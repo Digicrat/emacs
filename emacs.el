@@ -1,6 +1,8 @@
 ;; This configuration has the following dependencies:
 ;; sudo apt install global silversearcher-ag  # gtags, used for helm-gtags
 ;; M-x package-install use-package   # Allows emacs to auto-install other deps
+;;
+;; Note: This file should be loaded from ~/.emacs, (load ~/emacs/emacs.el)
 
 ;; MELPA Settings for AquaMacs
 ;; (requires Emacs >= 24.1)
@@ -30,9 +32,13 @@
 ;; OSX Specific Bindings
 ;; NOTE: Guard is untested
 (when (string-equal system-type "darwin") ; Mac OS X
-; OR for Aquamcs-specific: (featurep 'aquamacs)
+  ;; Load BetterTouchTool bindings
+  (load (expand-file-name "btt/btt.el"
+                        (file-name-directory (buffer-file-name))))
 
-  ;; TODO: Need second guard for AquaMacs vs standard Emacs
+  
+  ;; TODO: Need second guard for AquaMacs vs standard Emacs?
+  ;; OR for Aquamcs-specific: (featurep 'aquamacs)
   (define-key osx-key-mode-map [home] 'beginning-of-line)
   (define-key osx-key-mode-map [end] 'end-of-line)
 
@@ -403,3 +409,9 @@ With argument ARG, do this that many times."
 ;;  which sometimes needs to be manually configured
 (custom-set-variables
  '(markdown-command "/usr/local/bin/markdown"))
+
+
+;; Cold Folding
+(use-package origami)
+(define-key origami-mode-map (kbd "C-c f") 'origami-recursively-toggle-node)
+(define-key origami-mode-map (kbd "C-c F") 'origami-toggle-all-nodes)
