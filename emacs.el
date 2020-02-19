@@ -14,6 +14,14 @@
 ;; (setenv "HOME" "c:/Users/$user/Documents")
 ;; (load user-init-file)
 
+;; Load Local Settings, if present
+(defvar local-init-file
+  (expand-file-name "local.el"
+                    (file-name-directory (buffer-file-name)))
+  "Local initailization file")
+(if (file-readable-p local-init-file)
+    (load local-init-file)
+  )
 
 
 ;; MELPA Settings for AquaMacs
@@ -250,41 +258,6 @@ With argument ARG, do this that many times."
   (set-face-background 'cperl-array-face "wheat")
   (set-face-background 'cperl-hash-face "wheat")
   )
-
-;; Configure Global Indentation Styles
-(custom-set-variables
- ;; custom-set-variables was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- '(c-basic-offset 3)
- '(c-default-style
-   (quote
-    ((c-mode . "stroustrup")
-     (java-mode . "java")
-     (c++-mode . "stroustrup")
-     (other . "gnu"))))
- '(c-echo-syntactic-information-p t)
- '(c-font-lock-extra-types (quote ("\\sw+_type")))
- '(c-tab-always-indent t)
- '(custom-enabled-themes (quote (manoj-dark)))
- '(indent-tabs-mode nil)
- '(inhibit-startup-screen t)
- '(markdown-command "/usr/local/bin/markdown")
- '(package-selected-packages
-   (quote
-    (org-plus-contrib pkg-info markdown-mode uniquify-files cmake-mode realgud yaml-mode rtags magit logview icicles highlight helm-gtags eyebrowse ecb dumb-jump doremi-frm doremi-cmd csv-mode csv cov)))
- '(ps-printer-name-option "-d")
- '(scroll-bar-mode (quote right))
- '(tab-width 4))
-(custom-set-faces
- ;; custom-set-faces was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- '(bm-fringe-persistent-face ((t (:background "brown" :foreground "White"))))
- '(bm-persistent-face ((t (:background "red" :foreground "White")))))
-
 
 ;; Search all open buffers
 (defun my-multi-occur-in-matching-buffers (regexp &optional allbufs)
