@@ -459,3 +459,21 @@ With argument ARG, do this that many times."
 (define-key global-map "\C-cl" 'org-store-link)
 (define-key global-map "\C-ca" 'org-agenda)
 (setq org-log-done t)
+
+;; Agenda customization
+(setq org-agenda-custom-commands
+      '(
+        ;; Projects viewItems containing PROJECT but are not MAYBE and not DONE
+        ("p" tags "PROJECT-MAYBE-DONE" nil)
+
+        ;; 'MAYBE' Projects View - Tagged PROJECT and MAYBE
+        ("m" tags "PROJECT&MAYBE" nil)
+        
+        ("a" "My agenda"                            ;; (1)
+         ((org-agenda-list)                         ;; (2)
+          (tags "PROJECT-MAYBE-DONE")))             ;; (3)
+        ;; ... put your other custom commands here
+       ))
+
+;; Exclude selected tags from automatic inheritance
+(setq org-tags-exclude-from-inheritance '("PROJECT"))
