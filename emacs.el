@@ -3,6 +3,18 @@
 ;; M-x package-install use-package   # Allows emacs to auto-install other deps
 ;;
 ;; Note: This file should be loaded from ~/.emacs, (load ~/emacs/emacs.el)
+;;
+;;
+;; For Windows installations, define C:/Users/$user/AppData/Roaming/.emacs as follows to redirect to custom file location
+;; - Based on https://emacs.stackexchange.com/questions/12881/how-do-i-set-a-different-location-for-the-dot-emacs-emacs-file-on-windows-7/12886#12886
+;; - Upate paths below as needed.
+;; (setq user-init-file "c:/Users/$user/Documents/emacs.d/emacs.el")
+;; (setq user-emacs-directory "c:/Users/$user/Documents/emacs.d")
+;; (setq default-directory "c:/Users/$user/Documents")
+;; (setenv "HOME" "c:/Users/$user/Documents")
+;; (load user-init-file)
+
+
 
 ;; MELPA Settings for AquaMacs
 ;; (requires Emacs >= 24.1)
@@ -19,6 +31,10 @@
 (when (< emacs-major-version 24)
   ;; For important compatibility libraries like cl-lib
   (add-to-list 'package-archives '("gnu" . "https://elpa.gnu.org/packages/")))
+
+;; For latest org-mode version
+(add-to-list 'package-archives '("org" . "https://orgmode.org/elpa/") t)
+
 (package-initialize)
 
 
@@ -30,7 +46,6 @@
 ;(add-to-list 'load-path "~/Code/emacs/")
 
 ;; OSX Specific Bindings
-;; NOTE: Guard is untested
 (when (string-equal system-type "darwin") ; Mac OS X
   ;; Load BetterTouchTool bindings
   (load (expand-file-name "btt/btt.el"
@@ -42,7 +57,20 @@
   (define-key osx-key-mode-map [home] 'beginning-of-line)
   (define-key osx-key-mode-map [end] 'end-of-line)
 
-) ;; End OSX/Aquamcs
+  ) ;; End OSX/Aquamcs
+
+;; Windows-Specific Settings
+(when (string-equal system-type "windows-nt")
+  ;; Force UNIX-style line endings by default
+  (setq-default buffer-file-coding-system 'utf-8-unix)
+
+  ;; Use WSL/Bash shell for Emacs shell
+  ;;  To resolve shell issues with prompt, use PS1='\u@\h:\w\$ '  in .bashrc
+  (defun my-bash-on-windows-shell ()
+    (interactive)
+    (let ((explicit-shell-file-name "C:/Windows/System32/bash.exe"))
+      (shell)))
+  )
 
 ;;; EXPERIMENTAL
 ;; Num Pad Navigation Mode (test) - DEBUG IN PROGRESS< keybindings not working
@@ -242,9 +270,10 @@ With argument ARG, do this that many times."
  '(custom-enabled-themes (quote (manoj-dark)))
  '(indent-tabs-mode nil)
  '(inhibit-startup-screen t)
+ '(markdown-command "/usr/local/bin/markdown")
  '(package-selected-packages
    (quote
-    (cmake-mode realgud yaml-mode rtags magit logview icicles highlight helm-gtags eyebrowse ecb dumb-jump doremi-frm doremi-cmd csv-mode csv cov)))
+    (org-plus-contrib pkg-info markdown-mode uniquify-files cmake-mode realgud yaml-mode rtags magit logview icicles highlight helm-gtags eyebrowse ecb dumb-jump doremi-frm doremi-cmd csv-mode csv cov)))
  '(ps-printer-name-option "-d")
  '(scroll-bar-mode (quote right))
  '(tab-width 4))
@@ -407,11 +436,26 @@ With argument ARG, do this that many times."
 ;; markdown-mode
 ;; C-c C-c p  to open a preview.  Requires installation of markdown command
 ;;  which sometimes needs to be manually configured
-(custom-set-variables
- '(markdown-command "/usr/local/bin/markdown"))
+
+;; eyebrowse-mode
+(use-package eyebrowse)
+
+;; Code Folding
+(use-package origami
+  :config
+  (define-key origami-mode-map (kbd "C-c f") 'origami-recursively-toggle-node)
+  (define-key origami-mode-map (kbd "C-c F") 'origami-toggle-all-nodes)
+  )
+
+;; EAF
+;; TODO: Experiment with this.  Currently Linux only /w Python deps, so guard appropriately
+;; https://github.com/manateelazycat/emacs-application-framework
 
 
-;; Cold Folding
-(use-package origami)
-(define-key origami-mode-map (kbd "C-c f") 'origami-recursively-toggle-node)
-(define-key origami-mode-map (kbd "C-c F") 'origami-toggle-all-nodes)
+;;;; org-mode bindings / settings
+;; Require latest version of org-mode (built-in version is old)
+(use-package org :ensure org-plus-contrib :pin org)
+  
+(define-key global-map "\C-cl" 'org-store-link)
+(define-key global-map "\C-ca" 'org-agenda)
+(setq org-log-done t)
