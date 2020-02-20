@@ -1,6 +1,28 @@
 ;; This configuration has the following dependencies:
 ;; sudo apt install global silversearcher-ag  # gtags, used for helm-gtags
 ;; M-x package-install use-package   # Allows emacs to auto-install other deps
+;;
+;; Note: This file should be loaded from ~/.emacs, (load ~/emacs/emacs.el)
+;;
+;;
+;; For Windows installations, define C:/Users/$user/AppData/Roaming/.emacs as follows to redirect to custom file location
+;; - Based on https://emacs.stackexchange.com/questions/12881/how-do-i-set-a-different-location-for-the-dot-emacs-emacs-file-on-windows-7/12886#12886
+;; - Upate paths below as needed.
+;; (setq user-init-file "c:/Users/$user/Documents/emacs.d/emacs.el")
+;; (setq user-emacs-directory "c:/Users/$user/Documents/emacs.d")
+;; (setq default-directory "c:/Users/$user/Documents")
+;; (setenv "HOME" "c:/Users/$user/Documents")
+;; (load user-init-file)
+
+;; Load Local Settings, if present
+(defvar local-init-file
+  (expand-file-name "local.el"
+                    (file-name-directory (buffer-file-name)))
+  "Local initailization file")
+(if (file-readable-p local-init-file)
+    (load local-init-file)
+  )
+
 
 ;; MELPA Settings for AquaMacs
 ;; (requires Emacs >= 24.1)
@@ -17,6 +39,10 @@
 (when (< emacs-major-version 24)
   ;; For important compatibility libraries like cl-lib
   (add-to-list 'package-archives '("gnu" . "https://elpa.gnu.org/packages/")))
+
+;; For latest org-mode version
+(add-to-list 'package-archives '("org" . "https://orgmode.org/elpa/") t)
+
 (package-initialize)
 
 
@@ -28,9 +54,10 @@
 ;(add-to-list 'load-path "~/Code/emacs/")
 
 ;; OSX Specific Bindings
-;; NOTE: Guard is untested
 (when (string-equal system-type "darwin") ; Mac OS X
-; OR for Aquamcs-specific: (featurep 'aquamacs)
+  ;; Load BetterTouchTool bindings
+  (load (expand-file-name "btt/btt.el"
+                        (file-name-directory (buffer-file-name))))
 
   ;; Force option key as meta. Somehow this is no longer happening as default
   (setq mac-option-modifier 'meta)
@@ -43,6 +70,19 @@
   (load (expand-file-name "btt/btt.el" (file-name-directory (buffer-file-name))))
 
 ) ;; End OSX/Aquamcs
+
+;; Windows-Specific Settings
+(when (string-equal system-type "windows-nt")
+  ;; Force UNIX-style line endings by default
+  (setq-default buffer-file-coding-system 'utf-8-unix)
+
+  ;; Use WSL/Bash shell for Emacs shell
+  ;;  To resolve shell issues with prompt, use PS1='\u@\h:\w\$ '  in .bashrc
+  (defun my-bash-on-windows-shell ()
+    (interactive)
+    (let ((explicit-shell-file-name "C:/Windows/System32/bash.exe"))
+      (shell)))
+  )
 
 ;;; EXPERIMENTAL
 ;; Num Pad Navigation Mode (test) - DEBUG IN PROGRESS< keybindings not working
@@ -225,40 +265,6 @@ With argument ARG, do this that many times."
   ;;  (set-face-background 'cperl-hash-face "wheat")
   )
 
-;; Configure Global Indentation Styles
-(custom-set-variables
- ;; custom-set-variables was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- '(c-basic-offset 3)
- '(c-default-style
-   (quote
-    ((c-mode . "stroustrup")
-     (java-mode . "java")
-     (c++-mode . "stroustrup")
-     (other . "gnu"))))
- '(c-echo-syntactic-information-p t)
- '(c-font-lock-extra-types (quote ("\\sw+_type")))
- '(c-tab-always-indent t)
- '(custom-enabled-themes (quote (manoj-dark)))
- '(indent-tabs-mode nil)
- '(inhibit-startup-screen t)
- '(package-selected-packages
-   (quote
-    (cmake-mode realgud yaml-mode rtags magit logview icicles highlight helm-gtags eyebrowse ecb dumb-jump doremi-frm doremi-cmd csv-mode csv cov)))
- '(ps-printer-name-option "-d")
- '(scroll-bar-mode (quote right))
- '(tab-width 4))
-(custom-set-faces
- ;; custom-set-faces was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- '(bm-fringe-persistent-face ((t (:background "brown" :foreground "White"))))
- '(bm-persistent-face ((t (:background "red" :foreground "White")))))
-
-
 ;; Search all open buffers
 (defun my-multi-occur-in-matching-buffers (regexp &optional allbufs)
   "Show all lines matching REGEXP in all buffers."
@@ -419,7 +425,10 @@ With argument ARG, do this that many times."
 (setq plantuml-jar-path "/Users/edelldj1/Code/emacs/plantuml.jar")
 (setq plantuml-default-exec-mode 'jar)
 
-;;;; Org-mode customizations
+;;;; Org-mode customizations ;;;;
+
+;; Require latest version of org-mode (built-in version is old)
+(use-package org :ensure org-plus-contrib :pin org)
 
 ;; Disable auto-fill mode.  Can be toggled per-buffer with toggle-auto-fill (any mode). Use M-Q to format current paragraph only. 
 (add-hook 'org-mode-hook 'turn-off-auto-fill)
@@ -428,10 +437,13 @@ With argument ARG, do this that many times."
 ;; TODO: This may not be necessary .... this actually looks to be default behavior
 (setq org-hierarchical-checkbox-statistics nil)
 
-;; org-mode link insert bindings
-;; VERIFY: Are these default bindings (in which case setting them below is unnecessary)? 
+;; org-mode bindings
 (global-set-key (kbd "C-c l") 'org-store-link)
 (global-set-key (kbd "C-c C-l") 'org-insert-link)
+(define-key global-map "\C-ca" 'org-agenda)
+
+;; ?
+(setq org-log-done t)
 
 ;; Return to follow link
 (setq org-return-follows-link t)
@@ -452,8 +464,48 @@ With argument ARG, do this that many times."
  ;;            '("*" (bold ); :foreground "#FEFFC8") ; With default font bold alone is barely noticeable
   ;;             ))
 
+
+
+;; Agenda customization
+(setq org-agenda-custom-commands
+      '(
+        ;; Projects viewItems containing PROJECT but are not MAYBE and not DONE
+        ("p" tags "PROJECT-MAYBE-DONE" nil)
+
+        ;; 'MAYBE' Projects View - Tagged PROJECT and MAYBE
+        ("m" tags "PROJECT&MAYBE" nil)
+        
+        ("a" "My agenda"                            ;; (1)
+         ((org-agenda-list)                         ;; (2)
+          (tags "PROJECT-MAYBE-DONE")))             ;; (3)
+        ;; ... put your other custom commands here
+       ))
+
+;; Exclude selected tags from automatic inheritance
+(setq org-tags-exclude-from-inheritance '("PROJECT"))
+
+
 ;;;; End Org-mode cusotmizations
 
 
 ;; Package to easily rearrange splits in a frame (ie: rotate a split)
 (use-package transpose-frame);
+
+
+;; eyebrowse-mode
+(use-package eyebrowse)
+
+;; Code Folding
+(use-package origami
+  :config
+  (define-key origami-mode-map (kbd "C-c f") 'origami-recursively-toggle-node)
+  (define-key origami-mode-map (kbd "C-c F") 'origami-toggle-all-nodes)
+  )
+
+;; EAF
+;; TODO: Experiment with this.  Currently Linux only /w Python deps, so guard appropriately
+;; https://github.com/manateelazycat/emacs-application-framework
+
+
+  
+
