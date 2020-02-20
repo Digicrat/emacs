@@ -32,9 +32,15 @@
 (when (string-equal system-type "darwin") ; Mac OS X
 ; OR for Aquamcs-specific: (featurep 'aquamacs)
 
+  ;; Force option key as meta. Somehow this is no longer happening as default
+  (setq mac-option-modifier 'meta)
+  
   ;; TODO: Need second guard for AquaMacs vs standard Emacs
   (define-key osx-key-mode-map [home] 'beginning-of-line)
   (define-key osx-key-mode-map [end] 'end-of-line)
+
+  ;; BetterTouchTool Integration
+  (load (expand-file-name "btt/btt.el" (file-name-directory (buffer-file-name))))
 
 ) ;; End OSX/Aquamcs
 
@@ -210,11 +216,13 @@ With argument ARG, do this that many times."
 
 (add-hook 'cperl-mode-hook 'n-cperl-mode-hook t)
 (defun n-cperl-mode-hook ()
-  (setq cperl-indent-level 4)
-  (setq cperl-continued-statement-offset 0)
-  (setq cperl-extra-newline-before-brace t)
-  (set-face-background 'cperl-array-face "wheat")
-  (set-face-background 'cperl-hash-face "wheat")
+  (setq cperl-indent-level 4
+        cperl-indent-parens-as-block t
+        cperl-continued-statement-offset 0
+        cperl-extra-newline-before-brace t
+    )
+  ;;  (set-face-background 'cperl-array-face "wheat")
+  ;;  (set-face-background 'cperl-hash-face "wheat")
   )
 
 ;; Configure Global Indentation Styles
@@ -403,3 +411,49 @@ With argument ARG, do this that many times."
 ;;  which sometimes needs to be manually configured
 (custom-set-variables
  '(markdown-command "/usr/local/bin/markdown"))
+
+
+
+;; Experimental: PlantUML
+; (org-babel-do-load-languages 'org-babel-load-languages
+(setq plantuml-jar-path "/Users/edelldj1/Code/emacs/plantuml.jar")
+(setq plantuml-default-exec-mode 'jar)
+
+;;;; Org-mode customizations
+
+;; Disable auto-fill mode.  Can be toggled per-buffer with toggle-auto-fill (any mode). Use M-Q to format current paragraph only. 
+(add-hook 'org-mode-hook 'turn-off-auto-fill)
+
+;; Allow usage of [%] to show stats of checkboxes
+;; TODO: This may not be necessary .... this actually looks to be default behavior
+(setq org-hierarchical-checkbox-statistics nil)
+
+;; org-mode link insert bindings
+;; VERIFY: Are these default bindings (in which case setting them below is unnecessary)? 
+(global-set-key (kbd "C-c l") 'org-store-link)
+(global-set-key (kbd "C-c C-l") 'org-insert-link)
+
+;; Return to follow link
+(setq org-return-follows-link t)
+
+;; Follow link in same window instead of the default (other-window)
+(setq org-link-frame-setup '((file . find-file)))
+
+;; Don't fold headings by default on startup
+(setq org-startup-folded nil)
+
+;; Truncate lines at start.  (This should be default, but for some reason isn't)
+;; FIXME: Not working. Alway starting without truncation (wordwrap mode) for some reason ....
+;;(setq org-startup-truncated t)
+
+;; Customize formatting appearance
+;; FIXME: This is an Aquamacs-specific issue.  On other machines, bold font shows normally
+;;(add-to-list 'org-emphasis-alist
+ ;;            '("*" (bold ); :foreground "#FEFFC8") ; With default font bold alone is barely noticeable
+  ;;             ))
+
+;;;; End Org-mode cusotmizations
+
+
+;; Package to easily rearrange splits in a frame (ie: rotate a split)
+(use-package transpose-frame);
