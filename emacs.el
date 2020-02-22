@@ -2,7 +2,10 @@
 ;; sudo apt install global silversearcher-ag  # gtags, used for helm-gtags
 ;; M-x package-install use-package   # Allows emacs to auto-install other deps
 ;;
-;; Note: This file should be loaded from ~/.emacs, (load ~/emacs/emacs.el)
+;; Note: This file should be loaded from ~/.emacs
+;;
+;;   (add-to-list 'load-path "~/path/to/emacs/dir")
+;;   (load "emacs.el")
 ;;
 ;;
 ;; For Windows installations, define C:/Users/$user/AppData/Roaming/.emacs as follows to redirect to custom file location
@@ -15,7 +18,7 @@
 ;; (load user-init-file)
 
 ;; Load Local Settings, if present
-(defvar local-init-file "~/Code/emacs/local.el"
+(defvar local-init-file "local.el"
 ;  (expand-file-name "local.el"
  ;                   (file-name-directory (buffer-file-name)))
   "Local initailization file")
@@ -49,18 +52,9 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;; OS Specific Settings ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; Set emacs include directory
-; NOTE: This may be deprecated with usage of MELPA, though some legacy packages may need to be updated
-(add-to-list 'load-path "~/Code/emacs/")
 
 ;; OSX Specific Bindings
 (when (string-equal system-type "darwin") ; Mac OS X
-  ;; BetterTouchTool Integration
-  (load
-   "~/Code/emacs/btt/btt.el"
-;;   (expand-file-name "btt/btt.el"
-;;		     (file-name-directory (buffer-file-name)))
-   )
 
   ;; Force option key as meta. Somehow this is no longer happening as default
   (setq mac-option-modifier 'meta)
@@ -69,7 +63,13 @@
   (when (boundp 'aquamacs-version)
     (define-key osx-key-mode-map [home] 'beginning-of-line)
     (define-key osx-key-mode-map [end] 'end-of-line)
-  )
+
+    ;; BetterTouchTool Integration
+    ;; This will work with standard Emacs in GUI mode, but not commandline.
+    ;;  So to keep things simple, we'll only enable it for Aquamacs which can always use it.
+    (load "btt/btt.el")
+    
+    )
 
 ) ;; End OSX/Aquamcs
 
