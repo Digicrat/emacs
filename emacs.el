@@ -15,9 +15,9 @@
 ;; (load user-init-file)
 
 ;; Load Local Settings, if present
-(defvar local-init-file
-  (expand-file-name "local.el"
-                    (file-name-directory (buffer-file-name)))
+(defvar local-init-file "~/Code/emacs/local.el"
+;  (expand-file-name "local.el"
+ ;                   (file-name-directory (buffer-file-name)))
   "Local initailization file")
 (if (file-readable-p local-init-file)
     (load local-init-file)
@@ -51,23 +51,25 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Set emacs include directory
 ; NOTE: This may be deprecated with usage of MELPA, though some legacy packages may need to be updated
-;(add-to-list 'load-path "~/Code/emacs/")
+(add-to-list 'load-path "~/Code/emacs/")
 
 ;; OSX Specific Bindings
 (when (string-equal system-type "darwin") ; Mac OS X
-  ;; Load BetterTouchTool bindings
-  (load (expand-file-name "btt/btt.el"
-                        (file-name-directory (buffer-file-name))))
+  ;; BetterTouchTool Integration
+  (load
+   "~/Code/emacs/btt/btt.el"
+;;   (expand-file-name "btt/btt.el"
+;;		     (file-name-directory (buffer-file-name)))
+   )
 
   ;; Force option key as meta. Somehow this is no longer happening as default
   (setq mac-option-modifier 'meta)
-  
-  ;; TODO: Need second guard for AquaMacs vs standard Emacs
-  (define-key osx-key-mode-map [home] 'beginning-of-line)
-  (define-key osx-key-mode-map [end] 'end-of-line)
 
-  ;; BetterTouchTool Integration
-  (load (expand-file-name "btt/btt.el" (file-name-directory (buffer-file-name))))
+  ;; Guard for AquaMacs vs standard Emacs
+  (when (boundp 'aquamacs-version)
+    (define-key osx-key-mode-map [home] 'beginning-of-line)
+    (define-key osx-key-mode-map [end] 'end-of-line)
+  )
 
 ) ;; End OSX/Aquamcs
 
@@ -411,15 +413,6 @@ With argument ARG, do this that many times."
   (delete-indentation 1))
 (global-set-key (kbd "C-^") 'top-join-line)
 
-
-;; markdown-mode
-;; C-c C-c p  to open a preview.  Requires installation of markdown command
-;;  which sometimes needs to be manually configured
-(custom-set-variables
- '(markdown-command "/usr/local/bin/markdown"))
-
-
-
 ;; Experimental: PlantUML
 ; (org-babel-do-load-languages 'org-babel-load-languages
 (setq plantuml-jar-path "/Users/edelldj1/Code/emacs/plantuml.jar")
@@ -430,20 +423,24 @@ With argument ARG, do this that many times."
 ;; Require latest version of org-mode (built-in version is old)
 (use-package org :ensure org-plus-contrib :pin org)
 
-;; Disable auto-fill mode.  Can be toggled per-buffer with toggle-auto-fill (any mode). Use M-Q to format current paragraph only. 
+;; Disable auto-fill mode.
+;;  auto-fill mode is Emacs automatically inserting line breaks at a certain column
+;;  Can be toggled per-buffer with toggle-auto-fill (any mode). Use M-Q to format current paragraph only. 
 (add-hook 'org-mode-hook 'turn-off-auto-fill)
 
 ;; Allow usage of [%] to show stats of checkboxes
-;; TODO: This may not be necessary .... this actually looks to be default behavior
-(setq org-hierarchical-checkbox-statistics nil)
+;; TODO: This may not be necessary .... this actually looks to be default behavior  DELETE This?
+;;(setq org-hierarchical-checkbox-statistics nil)
+
 
 ;; org-mode bindings
 (global-set-key (kbd "C-c l") 'org-store-link)
 (global-set-key (kbd "C-c C-l") 'org-insert-link)
 (define-key global-map "\C-ca" 'org-agenda)
 
-;; ?
-(setq org-log-done t)
+;; Automatically insert timestamp when a TODO is toggled to the CLOSED state
+;;   NOTE: Disabled for now ... this is likely going to be useful only in selected files.
+;; (setq org-log-done t)
 
 ;; Return to follow link
 (setq org-return-follows-link t)
@@ -484,6 +481,11 @@ With argument ARG, do this that many times."
 ;; Exclude selected tags from automatic inheritance
 (setq org-tags-exclude-from-inheritance '("PROJECT"))
 
+;; TODO: This isn't working
+(setq org-todo-keywords
+      '(( sequence "TODO" "NEXT" "IN-PROGRESS" "VERIFY" "|" "DONE" "CANCELLED" "DEFERRED"
+         ))
+      )
 
 ;;;; End Org-mode cusotmizations
 
@@ -496,7 +498,7 @@ With argument ARG, do this that many times."
 (use-package eyebrowse)
 
 ;; Code Folding
-(use-package origami
+(use-package origami :ensure t
   :config
   (define-key origami-mode-map (kbd "C-c f") 'origami-recursively-toggle-node)
   (define-key origami-mode-map (kbd "C-c F") 'origami-toggle-all-nodes)
@@ -507,5 +509,10 @@ With argument ARG, do this that many times."
 ;; https://github.com/manateelazycat/emacs-application-framework
 
 
-  
+;; Convert Perl-style Regex to Emacs-style
+(use-package pcre2el :ensure t :config
+  ;; And enable pcre-mode globally to do automatic conversion
+  ;;(pcre-mode t)
+  ;; NOTE: Disabled global mode as it adversely affects rgrep.  Try re-enabling after replacing M-s binding with silver-searcher
+  )
 
