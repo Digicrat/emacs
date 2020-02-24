@@ -276,8 +276,12 @@ With argument ARG, do this that many times."
 
 
 ;; Better unique buffer names (ie: Makefile:a instead of Makefile<2>
-(use-package uniquify-files :ensure t)
-(setq uniquify-buffer-name-style 'post-forward )
+(if (>= emacs-major-version 25) ;; Not compatible with older versions
+    (use-package uniquify-files :ensure t
+                 :config
+                 (setq uniquify-buffer-name-style 'post-forward )
+                 )
+  )
 
 ;; Magit Configuration
 ; Fix Diff Highlight Colors
@@ -495,6 +499,7 @@ With argument ARG, do this that many times."
 ;;;; End Org-mode cusotmizations
 
 ;; Experimental: PlantUML
+(if (>= emacs-major-version 25) ;; Not compatible with older versions
 (use-package plantuml-mode :ensure t
   :config
 
@@ -514,7 +519,7 @@ With argument ARG, do this that many times."
   (add-to-list 'auto-mode-alist '("\\.plantuml\\'" . plantuml-mode))
   (add-to-list 'auto-mode-alist '("\\.uml\\'" . plantuml-mode))
 )
-
+)
 
 ;; Package to easily rearrange splits in a frame (ie: rotate a split)
 (use-package transpose-frame :ensure t);
