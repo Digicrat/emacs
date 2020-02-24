@@ -11,20 +11,11 @@
 ;; For Windows installations, define C:/Users/$user/AppData/Roaming/.emacs as follows to redirect to custom file location
 ;; - Based on https://emacs.stackexchange.com/questions/12881/how-do-i-set-a-different-location-for-the-dot-emacs-emacs-file-on-windows-7/12886#12886
 ;; - Upate paths below as needed.
-;; (setq user-init-file "c:/Users/$user/Documents/emacs.d/emacs.el")
-;; (setq user-emacs-directory "c:/Users/$user/Documents/emacs.d")
+;;
 ;; (setq default-directory "c:/Users/$user/Documents")
 ;; (setenv "HOME" "c:/Users/$user/Documents")
-;; (load user-init-file)
-
-;; Load Local Settings, if present
-(defvar local-init-file "local.el"
-;  (expand-file-name "local.el"
- ;                   (file-name-directory (buffer-file-name)))
-  "Local initailization file")
-(if (file-readable-p local-init-file)
-    (load local-init-file)
-  )
+;; (add-to-list 'load-path "c:/Users/$user/path")
+;; (load "emacs.el")
 
 
 ;; MELPA Settings for AquaMacs
@@ -75,15 +66,15 @@
 
 ;; Windows-Specific Settings
 (when (string-equal system-type "windows-nt")
+  (message "Loading Windows-specific Settings")
+  
   ;; Force UNIX-style line endings by default
   (setq-default buffer-file-coding-system 'utf-8-unix)
 
-  ;; Use WSL/Bash shell for Emacs shell
-  ;;  To resolve shell issues with prompt, use PS1='\u@\h:\w\$ '  in .bashrc
-  (defun my-bash-on-windows-shell ()
-    (interactive)
-    (let ((explicit-shell-file-name "C:/Windows/System32/bash.exe"))
-      (shell)))
+  ;; TODO: Make this dependent on bash.exe existing
+  ;; Use WSL Bash as default shell
+  (setq explicit-shell-file-name "C:/Windows/System32/bash.exe")
+
   )
 
 ;;; EXPERIMENTAL
@@ -146,7 +137,6 @@
 ;; And via (helm-)AG.  Prefix with C-u to specify dir
 (global-set-key (kbd "M-S")  `helm-ag)
 
-
 ;; Go to line
 (global-set-key "\C-l" 'goto-line)
 
@@ -154,73 +144,83 @@
 (global-set-key (kbd "<C-tab>") 'other-window)
 (global-set-key (kbd "<C-S-tab>") 'other-window)
 
-;; Bookmarks Feature
-(use-package bm :ensure t)
-
-;; Boookmarks in margin
-(global-set-key (kbd "<left-fringe> <mouse-5>") 'bm-next-mouse)
-(global-set-key (kbd "<left-fringe> <mouse-4>") 'bm-previous-mouse)
-(global-set-key (kbd "<left-fringe> <mouse-1>") 'bm-toggle-mouse)
-(setq bm-marker 'bm-marker-right) ;; Do we want this?
-
-;; Bookmarks style configuration
-(setq bm-highlight-style 'bm-highlight-only-line)
-
-;; Bookmarks (TextPad / M$ Visual Studio style) key setup.
-(global-set-key (kbd "<C-f2>") 'bm-toggle)
-(global-set-key (kbd "<f2>") 'bm-next)
-(global-set-key (kbd "<S-f2>") 'bm-previous)
-(global-set-key (kbd "<M-f2>") 'bm-bookmark-show-annotation) ;; Maybe change from Meta to Cmd?
-(global-set-key (kbd "<M-S-f2>") 'bm-bookmark-annotate)
-(global-set-key (kbd "<A-f2>") 'bm-show-all)
-
-; Bookmark bindings for cases where F-keys don't work reliably
-(global-set-key (kbd "M-O j") 'bm-toggle)  ; Mac Num * key
-(global-set-key (kbd "M-O k") 'bm-next) ; Mac Num +
-(global-set-key (kbd "M-O m") 'bm-previous); Mac Num -
-(global-set-key (kbd "M-O M") 'bm-bookmark-annotate); Mac Num Enter
-(global-set-key (kbd "M-O n") 'bm-bookmark-show-annotation); Mac Num -
-
-;;; Comment/Uncomment Region (note: may change to a different key later)
+;; Comment/Uncomment Region (note: may change to a different key later)
 (global-set-key (kbd "<f3>") 'comment-region)
 (global-set-key (kbd "<S-f3>") 'uncomment-region)
 
-;;;; Setup bookmark persistence
-;; save bookmarks
-         (setq-default bm-buffer-persistence t)
+;;; Map indent-new-comment-line to match org-mode list mapping M-RET
+;; For c/c++ modes
+(eval-after-load "cc-mode"
+  '(progn
+     (define-key c-mode-map (kbd "<M-RET>") 'c-indent-new-comment-line)
+     (define-key c++-mode-map (kbd "<M-RET>") 'c++-indent-new-comment-line)
+     )
+  )
 
-         ;; Loading the repository from file when on start up.
-         (add-hook 'after-init-hook 'bm-repository-load)
+;; Bookmarks Feature
+(use-package bm :ensure t
+  :config
 
-         ;; Saving bookmarks
-         (add-hook 'kill-buffer-hook #'bm-buffer-save)
+  ;; Boookmarks in margin
+  (global-set-key (kbd "<left-fringe> <mouse-5>") 'bm-next-mouse)
+  (global-set-key (kbd "<left-fringe> <mouse-4>") 'bm-previous-mouse)
+  (global-set-key (kbd "<left-fringe> <mouse-1>") 'bm-toggle-mouse)
+  (setq bm-marker 'bm-marker-right) ;; Do we want this?
 
-         ;; Saving the repository to file when on exit.
-         ;; kill-buffer-hook is not called when Emacs is killed, so we
-         ;; must save all bookmarks first.
-         (add-hook 'kill-emacs-hook #'(lambda nil
-                                          (bm-buffer-save-all)
-                                          (bm-repository-save)))
+  ;; Bookmarks style configuration
+  (setq bm-highlight-style 'bm-highlight-only-line)
 
-         ;; The `after-save-hook' is not necessary to use to achieve persistence,
-         ;; but it makes the bookmark data in repository more in sync with the file
-         ;; state.
-         (add-hook 'after-save-hook #'bm-buffer-save)
+  ;; Bookmarks (TextPad / M$ Visual Studio style) key setup.
+  (global-set-key (kbd "<C-f2>") 'bm-toggle)
+  (global-set-key (kbd "<f2>") 'bm-next)
+  (global-set-key (kbd "<S-f2>") 'bm-previous)
+  (global-set-key (kbd "<M-f2>") 'bm-bookmark-show-annotation) ;; Maybe change from Meta to Cmd?
+  (global-set-key (kbd "<M-S-f2>") 'bm-bookmark-annotate)
+  (global-set-key (kbd "<A-f2>") 'bm-show-all)
 
-;; Restoring bookmarks
-(add-hook 'find-file-hooks   #'bm-buffer-restore)
-(add-hook 'after-revert-hook #'bm-buffer-restore)
+  ;; Bookmark bindings for cases where F-keys don't work reliably
+  (global-set-key (kbd "M-O j") 'bm-toggle)  ; Mac Num * key
+  (global-set-key (kbd "M-O k") 'bm-next) ; Mac Num +
+  (global-set-key (kbd "M-O m") 'bm-previous); Mac Num -
+  (global-set-key (kbd "M-O M") 'bm-bookmark-annotate); Mac Num Enter
+  (global-set-key (kbd "M-O n") 'bm-bookmark-show-annotation); Mac Num -
 
-;; The `after-revert-hook' is not necessary to use to achieve persistence,
-;; but it makes the bookmark data in repository more in sync with the file
-;; state. This hook might cause trouble when using packages
-;; that automatically reverts the buffer (like vc after a check-in).
-;; This can easily be avoided if the package provides a hook that is
-;; called before the buffer is reverted (like `vc-before-checkin-hook').
-;; Then new bookmarks can be saved before the buffer is reverted.
-;; Make sure bookmarks is saved before check-in (and revert-buffer)
-(add-hook 'vc-before-checkin-hook #'bm-buffer-save)
+  ;;; Setup bookmark persistence
+  ;; save bookmarks
+  (setq-default bm-buffer-persistence t)
 
+  ;; Loading the repository from file when on start up.
+  (add-hook 'after-init-hook 'bm-repository-load)
+
+  ;; Saving bookmarks
+  (add-hook 'kill-buffer-hook #'bm-buffer-save)
+
+  ;; Saving the repository to file when on exit.
+  ;; kill-buffer-hook is not called when Emacs is killed, so we
+  ;; must save all bookmarks first.
+  (add-hook 'kill-emacs-hook #'(lambda nil
+                                 (bm-buffer-save-all)
+                                 (bm-repository-save)))
+
+  ;; The `after-save-hook' is not necessary to use to achieve persistence,
+  ;; but it makes the bookmark data in repository more in sync with the file
+  ;; state.
+  (add-hook 'after-save-hook #'bm-buffer-save)
+
+  ;; Restoring bookmarks
+  (add-hook 'find-file-hooks   #'bm-buffer-restore)
+  (add-hook 'after-revert-hook #'bm-buffer-restore)
+
+  ;; The `after-revert-hook' is not necessary to use to achieve persistence,
+  ;; but it makes the bookmark data in repository more in sync with the file
+  ;; state. This hook might cause trouble when using packages
+  ;; that automatically reverts the buffer (like vc after a check-in).
+  ;; This can easily be avoided if the package provides a hook that is
+  ;; called before the buffer is reverted (like `vc-before-checkin-hook').
+  ;; Then new bookmarks can be saved before the buffer is reverted.
+  ;; Make sure bookmarks is saved before check-in (and revert-buffer)
+  (add-hook 'vc-before-checkin-hook #'bm-buffer-save)
+)
 
 ;;; PHP Mode
 (use-package php-mode :ensure t)
@@ -413,11 +413,6 @@ With argument ARG, do this that many times."
   (delete-indentation 1))
 (global-set-key (kbd "C-^") 'top-join-line)
 
-;; Experimental: PlantUML
-; (org-babel-do-load-languages 'org-babel-load-languages
-(setq plantuml-jar-path "/Users/edelldj1/Code/emacs/plantuml.jar")
-(setq plantuml-default-exec-mode 'jar)
-
 ;;;; Org-mode customizations ;;;;
 
 ;; Require latest version of org-mode (built-in version is old)
@@ -427,11 +422,6 @@ With argument ARG, do this that many times."
 ;;  auto-fill mode is Emacs automatically inserting line breaks at a certain column
 ;;  Can be toggled per-buffer with toggle-auto-fill (any mode). Use M-Q to format current paragraph only. 
 (add-hook 'org-mode-hook 'turn-off-auto-fill)
-
-;; Allow usage of [%] to show stats of checkboxes
-;; TODO: This may not be necessary .... this actually looks to be default behavior  DELETE This?
-;;(setq org-hierarchical-checkbox-statistics nil)
-
 
 ;; org-mode bindings
 (global-set-key (kbd "C-c l") 'org-store-link)
@@ -470,7 +460,8 @@ With argument ARG, do this that many times."
         ("p" tags "PROJECT-MAYBE-DONE" nil)
 
         ;; 'MAYBE' Projects View - Tagged PROJECT and MAYBE
-        ("m" tags "PROJECT&MAYBE" nil)
+        ;; Not currently using it, and it interfere swith built-in 'match' pattern
+        ;; ("m" tags "PROJECT&MAYBE" nil)
         
         ("a" "My agenda"                            ;; (1)
          ((org-agenda-list)                         ;; (2)
@@ -486,16 +477,54 @@ With argument ARG, do this that many times."
       '(( sequence "TODO" "NEXT" "IN-PROGRESS" "VERIFY" "|" "DONE" "CANCELLED" "DEFERRED"
          ))
       )
+(setq org-todo-keyword-faces
+      '(
+        ("NEXT", (:weight bold))
+        ("IN-PROGRESS" . "yellow")
+        ("VERIFY", (:foreground "yellow" :weight bold))
+        ("CANCELED" . (:foreground "blue" :weight bold))
+        ))
 
+;; Dim tasks blocked by others (when dependencies defined)
+;; TODO: This doesn't seem to be working
+(setq org-agenda-dim-blocked-tasks t)
+
+;; And enforce dependencies
+;; TODO: Untested
+(setq org-enforce-todo-dependencies t)
 ;;;; End Org-mode cusotmizations
+
+;; Experimental: PlantUML
+(use-package plantuml-mode :ensure t
+  :config
+
+  ;; Use default and copy jar file there
+  ;;(setq plantuml-jar-path (concat user-emacs-directory "plantuml.jar"))
+
+  ;; Attempt to Download if not existing
+  (if (not (file-exists-p plantuml-jar-path))
+      ;; Auto-download disabled due to prompt hanging emacs on startup
+      ;;(plantuml-download-jar)
+      (message "Run plantuml-download-jar to finish setup of plantuml")
+    )
+  ;;(setq plantuml-jar-path "/Users/edelldj1/Code/emacs/plantuml.jar")
+  (setq plantuml-default-exec-mode 'jar)
+  
+  ;; Enable plantuml-mode for PlantUML + .uml files
+  (add-to-list 'auto-mode-alist '("\\.plantuml\\'" . plantuml-mode))
+  (add-to-list 'auto-mode-alist '("\\.uml\\'" . plantuml-mode))
+)
 
 
 ;; Package to easily rearrange splits in a frame (ie: rotate a split)
-(use-package transpose-frame);
+(use-package transpose-frame :ensure t);
 
 
 ;; eyebrowse-mode
-(use-package eyebrowse)
+(use-package eyebrowse :ensure t
+  :config
+  (eyebrowse-mode t)
+  )
 
 ;; Code Folding
 (use-package origami :ensure t
@@ -516,3 +545,10 @@ With argument ARG, do this that many times."
   ;; NOTE: Disabled global mode as it adversely affects rgrep.  Try re-enabling after replacing M-s binding with silver-searcher
   )
 
+;; Force a persistent scratch (only Aquamacs seems to do this by default)
+(use-package persistent-scratch :ensure t
+  :config
+  (persistent-scratch-setup-default)
+  )
+
+(message "emacs.el has completed")
