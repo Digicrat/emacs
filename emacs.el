@@ -75,6 +75,8 @@
   ;; Use WSL Bash as default shell
   (setq explicit-shell-file-name "C:/Windows/System32/bash.exe")
 
+  ;; Disable Echo
+  (setq comint-process-echoes t)
   )
 
 ;;; EXPERIMENTAL
@@ -505,15 +507,17 @@ With argument ARG, do this that many times."
 
   ;; Use default and copy jar file there
   ;;(setq plantuml-jar-path (concat user-emacs-directory "plantuml.jar"))
-
+  ;;(setq plantuml-jar-path "/Users/edelldj1/Code/emacs/plantuml.jar")
+  
   ;; Attempt to Download if not existing
   (if (not (file-exists-p plantuml-jar-path))
       ;; Auto-download disabled due to prompt hanging emacs on startup
       ;;(plantuml-download-jar)
+
       (message "Run plantuml-download-jar to finish setup of plantuml")
+    ;;(setq plantuml-default-exec-mode 'jar)
     )
-  ;;(setq plantuml-jar-path "/Users/edelldj1/Code/emacs/plantuml.jar")
-  (setq plantuml-default-exec-mode 'jar)
+
   
   ;; Enable plantuml-mode for PlantUML + .uml files
   (add-to-list 'auto-mode-alist '("\\.plantuml\\'" . plantuml-mode))
