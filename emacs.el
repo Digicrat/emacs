@@ -136,9 +136,6 @@
 ;; Custom command to add a shortcut for Find-in-Files aka rgrep, untested
 (global-set-key (kbd "M-s")  'rgrep)
 
-;; And via (helm-)AG.  Prefix with C-u to specify dir
-(global-set-key (kbd "M-S")  `helm-ag)
-
 ;; Go to line
 (global-set-key "\C-l" 'goto-line)
 
@@ -224,9 +221,6 @@
   (add-hook 'vc-before-checkin-hook #'bm-buffer-save)
 )
 
-;;; PHP Mode
-(use-package php-mode :ensure t)
-
 ;; Non-copy delete word
 (defun delete-word (arg)
   "Delete characters backward until encountering the beginning of a word.
@@ -276,14 +270,6 @@ With argument ARG, do this that many times."
   (multi-occur-in-matching-buffers ".*" regexp))
 (global-set-key (kbd "s-s") 'my-multi-occur-in-matching-buffers)
 
-
-;; Better unique buffer names (ie: Makefile:a instead of Makefile<2>
-(if (>= emacs-major-version 25) ;; Not compatible with older versions
-    (use-package uniquify-files :ensure t
-                 :config
-                 (setq uniquify-buffer-name-style 'post-forward )
-                 )
-  )
 
 ;; Magit Configuration
 ; Fix Diff Highlight Colors
@@ -382,10 +368,16 @@ With argument ARG, do this that many times."
 (setq vc-follow-symlinks t)
 (put 'downcase-region 'disabled nil)
 
-;; Helm GTAGS (alternate to tradiitonal tags)
+;; Helm GTAGS (alternate to tradiitonal tags).  Requires Emacs 24.4+
+(when (or (> emacs-major-version 24) (and (= emacs-major-version 24) (>= emacs-minor-version 4)))
 (use-package helm :ensure t)
-(use-package helm-ag :ensure t)
-(use-package helm-gtags :ensure t)
+(use-package helm-ag :ensure t
+  :config
+  ;; Prefix with C-u to specify dir
+  (global-set-key (kbd "M-S")  `helm-ag)
+)
+(use-package helm-gtags :ensure t
+  :config
 
     ;; Enable helm-gtags-mode
     (add-hook 'c-mode-hook 'helm-gtags-mode)
@@ -393,16 +385,15 @@ With argument ARG, do this that many times."
     (add-hook 'asm-mode-hook 'helm-gtags-mode)
 
     ;; Set key bindings
-    (eval-after-load "helm-gtags"
-      '(progn
-         (define-key helm-gtags-mode-map (kbd "M-t") 'helm-gtags-find-tag)
-         (define-key helm-gtags-mode-map (kbd "M-r") 'helm-gtags-find-rtag)
-         (define-key helm-gtags-mode-map (kbd "M-.") 'helm-gtags-find-tag)  ; symbol
-         (define-key helm-gtags-mode-map (kbd "M-g M-p") 'helm-gtags-parse-file)
-         (define-key helm-gtags-mode-map (kbd "C-c <") 'helm-gtags-previous-history)
-         (define-key helm-gtags-mode-map (kbd "C-c >") 'helm-gtags-next-history)
-         (define-key helm-gtags-mode-map (kbd "M-,") 'helm-gtags-pop-stack))
-      )
+    (define-key helm-gtags-mode-map (kbd "M-t") 'helm-gtags-find-tag)
+    (define-key helm-gtags-mode-map (kbd "M-r") 'helm-gtags-find-rtag)
+    (define-key helm-gtags-mode-map (kbd "M-.") 'helm-gtags-find-tag)  ; symbol
+    (define-key helm-gtags-mode-map (kbd "M-g M-p") 'helm-gtags-parse-file)
+    (define-key helm-gtags-mode-map (kbd "C-c <") 'helm-gtags-previous-history)
+    (define-key helm-gtags-mode-map (kbd "C-c >") 'helm-gtags-next-history)
+    (define-key helm-gtags-mode-map (kbd "M-,") 'helm-gtags-pop-stack)
+)
+)
 
 ;; Use dtrt-indent for auto-detection of indent mode to deal with existing code
 ;; NOTE: Run manually with dtrt-indent-adapt
@@ -500,8 +491,19 @@ With argument ARG, do this that many times."
 (setq org-enforce-todo-dependencies t)
 ;;;; End Org-mode cusotmizations
 
+;; The following packages require emacs 25+
+(when (>= emacs-major-version 25) 
+
+;;; PHP Mode
+(use-package php-mode :ensure t)
+
+;; Better unique buffer names (ie: Makefile:a instead of Makefile<2>
+(use-package uniquify-files :ensure t
+  :config
+  (setq uniquify-buffer-name-style 'post-forward )
+  )
+
 ;; Experimental: PlantUML
-(if (>= emacs-major-version 25) ;; Not compatible with older versions
 (use-package plantuml-mode :ensure t
   :config
 
