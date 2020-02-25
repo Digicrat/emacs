@@ -39,6 +39,11 @@
 
 (package-initialize)
 
+(setq inhibit-splash-screen t)         ; hide welcome screen
+
+;; Force Help menus to be displayed in same window
+(add-to-list 'display-buffer-alist
+             '("*Help*" display-buffer-same-window))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;; OS Specific Settings ;
@@ -67,16 +72,23 @@
 ;; Windows-Specific Settings
 (when (string-equal system-type "windows-nt")
   (message "Loading Windows-specific Settings")
-  
+
   ;; Force UNIX-style line endings by default
   (setq-default buffer-file-coding-system 'utf-8-unix)
+  
+  ;; Bash
+  (setq wsl-bash-path "C:/Windows/System32/bash.exe")
+  (when (file-exists-p wsl-bash-path)
+    (message "Configuring shell for WSL Bash")
 
-  ;; TODO: Make this dependent on bash.exe existing
-  ;; Use WSL Bash as default shell
-  (setq explicit-shell-file-name "C:/Windows/System32/bash.exe")
+    ;; Use WSL Bash as default shell.  NOTE: Colors do not always show
+    ;;  up correctly and/or require explicitly enabling for program
+    ;;  (ie: ls --color=always)
+    (setq explicit-shell-file-name wsl-bash-path)
 
-  ;; Disable Echo
-  (setq comint-process-echoes t)
+    ;; Disable Echo
+    (setq comint-process-echoes t)
+    )
   )
 
 ;;; EXPERIMENTAL
@@ -457,7 +469,8 @@ With argument ARG, do this that many times."
  ;;            '("*" (bold ); :foreground "#FEFFC8") ; With default font bold alone is barely noticeable
   ;;             ))
 
-
+;; Open Agenda in same window
+(setq org-agenda-window-setup 'current-window)
 
 ;; Agenda customization
 (setq org-agenda-custom-commands
@@ -505,9 +518,8 @@ With argument ARG, do this that many times."
 (use-package plantuml-mode :ensure t
   :config
 
-  ;; Use default and copy jar file there
-  ;;(setq plantuml-jar-path (concat user-emacs-directory "plantuml.jar"))
-  ;;(setq plantuml-jar-path "/Users/edelldj1/Code/emacs/plantuml.jar")
+  ;; Use default and copy jar file there. If alt location, use the following in .emacs
+  ;;(setq plantuml-jar-path "/path/to/plantuml.jar")
   
   ;; Attempt to Download if not existing
   (if (not (file-exists-p plantuml-jar-path))
@@ -515,9 +527,18 @@ With argument ARG, do this that many times."
       ;;(plantuml-download-jar)
 
       (message "Run plantuml-download-jar to finish setup of plantuml")
-    ;;(setq plantuml-default-exec-mode 'jar)
+
+    ;; Else set to jar-mode
+    (setq plantuml-default-exec-mode 'jar)
     )
 
+  ;; Use PNG output type for consistency with dark themes
+  (setq plantuml-output-type "png")
+
+  ;; Open in same window
+  (add-to-list 'display-buffer-alist
+               '("*PLANTUML Preview*" display-buffer-same-window)
+               )
   
   ;; Enable plantuml-mode for PlantUML + .uml files
   (add-to-list 'auto-mode-alist '("\\.plantuml\\'" . plantuml-mode))
