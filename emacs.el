@@ -502,6 +502,22 @@ With argument ARG, do this that many times."
 ;; And enforce dependencies
 ;; TODO: Untested
 (setq org-enforce-todo-dependencies t)
+
+;; active Babel languages
+(org-babel-do-load-languages
+ 'org-babel-load-languages
+ '(
+   (perl . t)
+   ;; (c . t)   ;; Requires ob-c?
+   (plantuml . t)
+   (js . t)
+   (shell . t)
+   ;;(R . t) ;; enable R support
+   ;;(emacs-lisp . nil) ;; Disable list support
+   )
+ )
+
+
 ;;;; End Org-mode cusotmizations
 
 ;; The following packages require emacs 25+
@@ -528,7 +544,9 @@ With argument ARG, do this that many times."
       ;; Auto-download disabled due to prompt hanging emacs on startup
       ;;(plantuml-download-jar)
 
-      (message "Run plantuml-download-jar to finish setup of plantuml")
+      (message "Run plantuml-download-jar to finish setup of plantuml or manually download to %s"
+               plantuml-jar-path
+               )
 
     ;; Else set to jar-mode
     (setq plantuml-default-exec-mode 'jar)
@@ -582,5 +600,22 @@ With argument ARG, do this that many times."
   :config
   (persistent-scratch-setup-default)
   )
+
+;;;; Helper functions for changing font (ie: monospace)
+
+ ;; Use monospaced font faces in current buffer
+ (defun my-buffer-face-mode-fixed ()
+   "Sets a fixed width (monospace) font in current buffer"
+   (interactive)
+   (setq buffer-face-mode-face '(:family "Courier"))
+   (buffer-face-mode))
+
+ ;; Use variable width font faces in current buffer
+ (defun my-buffer-face-mode-variable ()
+   "Set font to a variable width (proportional) fonts in current buffer"
+   (interactive)
+   (setq buffer-face-mode-face '(:family "DejaVu Sans" :width semi-condensed))
+   (buffer-face-mode))
+
 
 (message "emacs.el has completed")
