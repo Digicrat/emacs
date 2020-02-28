@@ -520,6 +520,9 @@ With argument ARG, do this that many times."
    )
  )
 
+;; Add language templates to C-c C-, menu for org-structure-template-alist
+(add-to-list 'org-structure-template-alist '("p" . "src perl"))
+(add-to-list 'org-structure-template-alist '("u" . "src plantuml"))
 
 ;;;; End Org-mode cusotmizations
 
@@ -541,6 +544,7 @@ With argument ARG, do this that many times."
 
   ;; Use default and copy jar file there. If alt location, use the following in .emacs
   ;;(setq plantuml-jar-path "/path/to/plantuml.jar")
+  (setq org-plantuml-jar-path plantuml-jar-path)
   
   ;; Attempt to Download if not existing
   (if (not (file-exists-p plantuml-jar-path))
@@ -562,6 +566,13 @@ With argument ARG, do this that many times."
   (add-to-list 'display-buffer-alist
                '("*PLANTUML Preview*" display-buffer-same-window)
                )
+
+  ;; Enable automatic inline preview for org-babel
+  (add-hook 'org-babel-after-execute-hook
+            (lambda ()
+              (when org-inline-image-overlays
+                (org-redisplay-inline-images)
+                )))
   
   ;; Enable plantuml-mode for PlantUML + .uml files
   (add-to-list 'auto-mode-alist '("\\.plantuml\\'" . plantuml-mode))
