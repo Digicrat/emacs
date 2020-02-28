@@ -43,7 +43,10 @@
 
 ;; Force Help menus to be displayed in same window
 (add-to-list 'display-buffer-alist
-             '("*Help*" display-buffer-same-window))
+             '("*Help*" display-buffer-same-window)
+             )
+ (add-to-list 'display-buffer-alist '("*grep" (display-buffer-reuse-window
+                                               display-buffer-same-window)))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;; OS Specific Settings ;
