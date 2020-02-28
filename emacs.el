@@ -62,7 +62,9 @@
   (when (boundp 'aquamacs-version)
     (define-key osx-key-mode-map [home] 'beginning-of-line)
     (define-key osx-key-mode-map [end] 'end-of-line)
-
+    (define-key osx-key-mode-map (kbd "C-<left>") 'backward-word)
+    (define-key osx-key-mode-map (kbd "C-<right>") 'forward-word)
+    
     ;; BetterTouchTool Integration
     ;; This will work with standard Emacs in GUI mode, but not commandline.
     ;;  So to keep things simple, we'll only enable it for Aquamacs which can always use it.
