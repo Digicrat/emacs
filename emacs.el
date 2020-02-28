@@ -591,11 +591,24 @@ With argument ARG, do this that many times."
   )
 
 ;; Code Folding
-(use-package origami :ensure t
-  :config
-  (define-key origami-mode-map (kbd "C-c f") 'origami-recursively-toggle-node)
-  (define-key origami-mode-map (kbd "C-c F") 'origami-toggle-all-nodes)
+;; WARNING: May bind M-arrow keys for structure editing.
+;;   It doesn't seem to on initial test though.
+(use-package outline-magic :ensure t :config
+  (add-hook 'outline-mode-hook 
+            (lambda () 
+              (require 'outline-cycle)))
+  
+  (add-hook 'outline-minor-mode-hook 
+            (lambda () 
+              (require 'outline-magic)
+              (define-key outline-minor-mode-map  (kbd "<S-tab>") 'outline-cycle)))
   )
+;; Optionally make it automatic for selected modes
+;;  Not enabling globally yet pending more experimentation
+;;(add-hook 'perl-mode-hook
+;;          (lambda ()
+;;            (outline-minor-mode)
+;;))
 
 ;; EAF
 ;; TODO: Experiment with this.  Currently Linux only /w Python deps, so guard appropriately
