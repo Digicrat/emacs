@@ -534,6 +534,10 @@ With argument ARG, do this that many times."
 ;; Add language templates to C-c C-, menu for org-structure-template-alist
 (add-to-list 'org-structure-template-alist '("p" . "src perl"))
 (add-to-list 'org-structure-template-alist '("u" . "src plantuml"))
+(add-to-list 'org-structure-template-alist '("g" . "src c")) ;; g for gcc, to avoid conflict with center/Comment
+
+;; Enable additional org-mode exporters (these packages are included with org-mode but not loaded by default)
+(require 'ox-md) ;; Markdown
 
 ;;;; End Org-mode cusotmizations
 
