@@ -74,7 +74,7 @@
 
 ) ;; End OSX/Aquamcs
 
-;; Windows-Specific Settings
+;; Native-Windows-Specific Settings
 (when (string-equal system-type "windows-nt")
   (message "Loading Windows-specific Settings")
 
@@ -95,6 +95,26 @@
     (setq comint-process-echoes t)
     )
   )
+
+;; Linux Specific Settings
+(when (string-equal system-type "gnu/linux")
+  (message "Loading Linux-specific Settings")
+  
+  ;; WSL Specific Settings
+  (when (string-match "Linux.*Microsoft.*Linux" 
+                      (shell-command-to-string "uname -a"))
+    (message "Loading WSL Specific Settings")
+
+    (setq
+     cmdExeBin"/mnt/c/Windows/System32/cmd.exe"
+     cmdExeArgs '("/c" "start" "") )
+    (setq
+     browse-url-generic-program  cmdExeBin
+     browse-url-generic-args     cmdExeArgs
+     browse-url-browser-function 'browse-url-generic
+    )
+  )
+)
 
 ;;; EXPERIMENTAL
 ;; Num Pad Navigation Mode (test) - DEBUG IN PROGRESS< keybindings not working
@@ -444,6 +464,8 @@ With argument ARG, do this that many times."
 
 ;; Local bindings
 (define-key org-mode-map (kbd "C-c r") 'org-refile) ;; Default binding is overridden by eyebrowse
+(define-key org-mode-map (kbd "C-c d") 'org-decrypt-entry) ;; Decrypt current entry
+(define-key org-mode-map (kbd "C-c x") 'org-decrypt-entries);; Decrypt all entries (TODO: C-c S-D not working)
 
 ;; Refile across files
 (setq org-refile-targets '((org-agenda-files :maxlevel . 3)))
@@ -538,6 +560,19 @@ With argument ARG, do this that many times."
 
 ;; Enable additional org-mode exporters (these packages are included with org-mode but not loaded by default)
 (require 'ox-md) ;; Markdown
+
+;;; org-crypt
+(require 'org-crypt)
+(org-crypt-use-before-save-magic)
+(setq org-tags-exclude-from-inheritance (quote ("crypt")))
+;; GPG key to use for encryption
+;; Either the Key ID or set to nil to use symmetric encryption.
+(setq org-crypt-key nil)
+(setq org-crypt-disable-auto-save t) ;; Disable auto-save automatically for any buffer with crypt tag
+
+;; Cache passphrase in session (GPG1 only. For GPG2 use gpg-agent)
+;;   See https://www.gnu.org/software/emacs/manual/html_node/epa/Caching-Passphrases.html
+(setq epa-file-cache-passphrase-for-symmetric-encryption t)
 
 ;;;; End Org-mode cusotmizations
 
