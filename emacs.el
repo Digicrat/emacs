@@ -437,10 +437,16 @@ With argument ARG, do this that many times."
 ;;  Can be toggled per-buffer with toggle-auto-fill (any mode). Use M-Q to format current paragraph only. 
 (add-hook 'org-mode-hook 'turn-off-auto-fill)
 
-;; org-mode bindings
+;; org-mode global bindings
 (global-set-key (kbd "C-c l") 'org-store-link)
 (global-set-key (kbd "C-c C-l") 'org-insert-link)
 (define-key global-map "\C-ca" 'org-agenda)
+
+;; Local bindings
+(define-key org-mode-map (kbd "C-c r") 'org-refile) ;; Default binding is overridden by eyebrowse
+
+;; Refile across files
+(setq org-refile-targets '((org-agenda-files :maxlevel . 3)))
 
 ;; Automatically insert timestamp when a TODO is toggled to the CLOSED state
 ;;   NOTE: Disabled for now ... this is likely going to be useful only in selected files.
@@ -487,7 +493,7 @@ With argument ARG, do this that many times."
 ;; Exclude selected tags from automatic inheritance
 (setq org-tags-exclude-from-inheritance '("PROJECT"))
 
-;; TODO: This isn't working
+;; Define custom org-todo keywords list
 (setq org-todo-keywords
       '(( sequence "TODO" "NEXT" "IN-PROGRESS" "VERIFY" "|" "DONE" "CANCELLED" "DEFERRED"
          ))
@@ -499,6 +505,9 @@ With argument ARG, do this that many times."
         ("VERIFY", (:foreground "yellow" :weight bold))
         ("CANCELED" . (:foreground "blue" :weight bold))
         ))
+
+;; Prevent 'smart' insertion of newlines for new headlines/list entires
+(setf org-blank-before-new-entry '((heading . nil) (plain-list-item . nil)))
 
 ;; Dim tasks blocked by others (when dependencies defined)
 ;; TODO: This doesn't seem to be working
@@ -598,7 +607,7 @@ With argument ARG, do this that many times."
 (use-package outline-magic :ensure t :config
   (add-hook 'outline-mode-hook 
             (lambda () 
-              (require 'outline-cycle)))
+              (require 'outline-magic)))
   
   (add-hook 'outline-minor-mode-hook 
             (lambda () 
@@ -645,6 +654,9 @@ With argument ARG, do this that many times."
    (interactive)
    (setq buffer-face-mode-face '(:family "DejaVu Sans" :width semi-condensed))
    (buffer-face-mode))
+
+
+(use-package markdown-mode :ensure t )
 
 
 (message "emacs.el has completed")
