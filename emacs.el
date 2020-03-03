@@ -576,7 +576,31 @@ With argument ARG, do this that many times."
 
 ;; Cache passphrase in session (GPG1 only. For GPG2 use gpg-agent)
 ;;   See https://www.gnu.org/software/emacs/manual/html_node/epa/Caching-Passphrases.html
-(setq epa-file-cache-passphrase-for-symmetric-encryption t)
+;; TODO: Update this to detect GPG version if needed
+;; NOTE: This only applies to .gpg files, NOT individual sections in org-mode
+
+;; For GPG 1.4
+;;(setq epa-file-cache-passphrase-for-symmetric-encryption t)
+
+;; For GPG 2.1.5+
+(epa-file-enable) ;; doesn't seem to do anything - attempt at fixing gui issue
+
+(setq epa-pinentry-mode 'loopback)
+;;(setq epa-pinentry-mode nil)
+;;(setenv "INSIDE_EMACS" (format "%s,comint" emacs-version))
+;;(pinentry-start) ;; Dropped from Emacs 26
+
+;; Force org-babel to use y-or-n prompt for execution
+(eval-when-compile
+  (require 'cl-lib))
+
+(defun org+-substitute-yes-or-no-p (fun &rest args)
+  "Run FUN with ARGS and `yes-or-no-p' locally substituted by `y-or-n-p'."
+  (cl-letf (((symbol-function 'yes-or-no-p) #'y-or-n-p))
+    (apply fun args)))
+
+(advice-add 'org-babel-confirm-evaluate :around #'org+-substitute-yes-or-no-p)
+
 
 ;;;; End Org-mode cusotmizations
 
@@ -713,5 +737,6 @@ With argument ARG, do this that many times."
   (define-key markdown-mode-map (kbd "C-c c") 'my-plantuml-preview-current-block)
   )
 
+(use-package yaml-mode :ensure t)
 
 (message "emacs.el has completed")
