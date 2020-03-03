@@ -45,6 +45,9 @@
 (add-to-list 'display-buffer-alist
              '("*Help*" display-buffer-same-window)
              )
+(add-to-list 'display-buffer-alist
+             '("*shell*" display-buffer-same-window)
+             )
  (add-to-list 'display-buffer-alist '("*grep" (display-buffer-reuse-window
                                                display-buffer-same-window)))
 
@@ -466,6 +469,7 @@ With argument ARG, do this that many times."
 (define-key org-mode-map (kbd "C-c r") 'org-refile) ;; Default binding is overridden by eyebrowse
 (define-key org-mode-map (kbd "C-c d") 'org-decrypt-entry) ;; Decrypt current entry
 (define-key org-mode-map (kbd "C-c x") 'org-decrypt-entries);; Decrypt all entries (TODO: C-c S-D not working)
+(define-key org-mode-map (kbd "M-,") 'org-mark-ring-goto) ;; org-mode version of tags push/pop
 
 ;; Refile across files
 (setq org-refile-targets '((org-agenda-files :maxlevel . 3)))
@@ -623,6 +627,15 @@ With argument ARG, do this that many times."
               (when org-inline-image-overlays
                 (org-redisplay-inline-images)
                 )))
+
+
+  ;; Workaround for bug in plantuml-preview-current-block
+  (defun my-plantuml-preview-current-block ()
+    (interactive)
+    (setq initPt (point))
+    (call-interactively 'plantuml-preview-current-block)
+    (goto-char initPt)
+  )
   
   ;; Enable plantuml-mode for PlantUML + .uml files
   (add-to-list 'auto-mode-alist '("\\.plantuml\\'" . plantuml-mode))
@@ -695,7 +708,10 @@ With argument ARG, do this that many times."
    (buffer-face-mode))
 
 
-(use-package markdown-mode :ensure t )
+(use-package markdown-mode :ensure t
+  :config
+  (define-key markdown-mode-map (kbd "C-c c") 'my-plantuml-preview-current-block)
+  )
 
 
 (message "emacs.el has completed")
