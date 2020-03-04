@@ -8,7 +8,12 @@
 ;;   (load "emacs.el")
 ;;
 ;;
-;; For Windows installations, define C:/Users/$user/AppData/Roaming/.emacs as follows to redirect to custom file location
+;; For Emacs under WSL, if using notifications (ie: org-timer) a dbus error may occur.
+;;   If this is the case, or if default notification mechanism is otherwise undesired, add to local init:
+;;      (fmakunbound 'notifications-notify)
+;;
+;;
+;; For Windows-Native installations, define C:/Users/$user/AppData/Roaming/.emacs as follows to redirect to custom file location
 ;; - Based on https://emacs.stackexchange.com/questions/12881/how-do-i-set-a-different-location-for-the-dot-emacs-emacs-file-on-windows-7/12886#12886
 ;; - Upate paths below as needed.
 ;;
@@ -600,6 +605,24 @@ With argument ARG, do this that many times."
     (apply fun args)))
 
 (advice-add 'org-babel-confirm-evaluate :around #'org+-substitute-yes-or-no-p)
+
+
+;; Define custom notifier for org timers that will flash the background color (all windows)
+(setq org-show-notification-handler
+      '(lambda (notification)
+         ;; Step 1: Simple Notification
+         (message notification)
+
+         ;; Step 2: Temporarily toggle background color of current buffer
+         (let ((origBg (face-attribute 'default :background)))
+           (dotimes (number 3)
+             (set-face-background 'default "red")
+             (sit-for 0.5)
+             (set-face-background 'default origBg)
+             (sit-for 0.5)
+             )
+           )
+         ))
 
 
 ;;;; End Org-mode cusotmizations
