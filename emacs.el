@@ -22,6 +22,9 @@
 ;; (add-to-list 'load-path "c:/Users/$user/path")
 ;; (load "emacs.el")
 
+;; Make startup faster by reducing the frequency of garbage
+;; collection.  The default is 800 kilobytes.  Measured in bytes.
+(setq gc-cons-threshold (* 50 1000 1000))
 
 ;; MELPA Settings for AquaMacs
 ;; (requires Emacs >= 24.1)
@@ -42,6 +45,9 @@
 ;; For latest org-mode version
 (add-to-list 'package-archives '("org" . "https://orgmode.org/elpa/") t)
 
+;; Initialize package system
+;; Profiling shows this line accounts for a significant portion of load process, but is needed
+;; Note: May not be needed for emacs 27+
 (package-initialize)
 
 (setq inhibit-splash-screen t)         ; hide welcome screen
@@ -458,7 +464,11 @@ With argument ARG, do this that many times."
 ;;;; Org-mode customizations ;;;;
 
 ;; Require latest version of org-mode (built-in version is old)
-(use-package org :ensure org-plus-contrib :pin org)
+(use-package org
+;;  :mode "\\.org\\'"
+  :ensure org-plus-contrib
+  :pin org
+  :config
 
 ;; Disable auto-fill mode.
 ;;  auto-fill mode is Emacs automatically inserting line breaks at a certain column
@@ -568,7 +578,7 @@ With argument ARG, do this that many times."
 (add-to-list 'org-structure-template-alist '("g" . "src c")) ;; g for gcc, to avoid conflict with center/Comment
 
 ;; Enable additional org-mode exporters (these packages are included with org-mode but not loaded by default)
-(require 'ox-md) ;; Markdown
+;;(require 'ox-md) ;; Markdown - Loads slowly and doesn't export useful Markdown in most cases
 
 ;;; org-crypt
 (require 'org-crypt)
@@ -588,7 +598,7 @@ With argument ARG, do this that many times."
 ;;(setq epa-file-cache-passphrase-for-symmetric-encryption t)
 
 ;; For GPG 2.1.5+
-(epa-file-enable) ;; doesn't seem to do anything - attempt at fixing gui issue
+;;(epa-file-enable) ;; doesn't seem to do anything - attempt at fixing gui issue
 
 (setq epa-pinentry-mode 'loopback)
 ;;(setq epa-pinentry-mode nil)
@@ -625,22 +635,24 @@ With argument ARG, do this that many times."
          ))
 
 
-;;;; End Org-mode cusotmizations
+) ;;;; End Org-mode cusotmizations
 
 ;; The following packages require emacs 25+
 (when (>= emacs-major-version 25) 
 
 ;;; PHP Mode
-(use-package php-mode :ensure t)
+(use-package php-mode :ensure t :mode "\\.php\\'")
 
 ;; Better unique buffer names (ie: Makefile:a instead of Makefile<2>
 (use-package uniquify-files :ensure t
+  :defer 2  ;; Defer loading to optimize startup
   :config
   (setq uniquify-buffer-name-style 'post-forward )
   )
 
-;; Experimental: PlantUML
+;; PlantUML
 (use-package plantuml-mode :ensure t
+  ;; NOTE: Not filtered by mode as it can be invoked inside a variety of other document types
   :config
 
   ;; Use default and copy jar file there. If alt location, use the following in .emacs
@@ -726,11 +738,12 @@ With argument ARG, do this that many times."
 
 
 ;; Convert Perl-style Regex to Emacs-style
-(use-package pcre2el :ensure t :config
-  ;; And enable pcre-mode globally to do automatic conversion
-  ;;(pcre-mode t)
-  ;; NOTE: Disabled global mode as it adversely affects rgrep.  Try re-enabling after replacing M-s binding with silver-searcher
-  )
+;;  DISABLED - Not using and haven't configured in a convenient way yet
+;; (use-package pcre2el :ensure t :config
+;;   ;; And enable pcre-mode globally to do automatic conversion
+;;   (pcre-mode t)
+;;   ;; NOTE: Disabled global mode as it adversely affects rgrep.  Try re-enabling after replacing M-s binding with silver-searcher
+;;   )
 
 ;; Force a persistent scratch (only Aquamacs seems to do this by default)
 (use-package persistent-scratch :ensure t
@@ -755,11 +768,16 @@ With argument ARG, do this that many times."
    (buffer-face-mode))
 
 
-(use-package markdown-mode :ensure t
+(use-package markdown-mode
+  :ensure t
+  :mode "\\.md\\'"
   :config
   (define-key markdown-mode-map (kbd "C-c c") 'my-plantuml-preview-current-block)
   )
 
-(use-package yaml-mode :ensure t)
+(use-package yaml-mode :ensure t :mode "\\.yaml\\'")
 
 (message "emacs.el has completed")
+
+;; Make gc pauses faster by decreasing the threshold.
+(setq gc-cons-threshold (* 2 1000 1000))
