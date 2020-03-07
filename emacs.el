@@ -795,6 +795,9 @@ With argument ARG, do this that many times."
 (use-package perl6-mode
   :ensure t
   :defer t)
+(use-package dockerfile-mode
+  :ensure t :defer t
+  )
 
 (message "emacs.el has completed")
 
