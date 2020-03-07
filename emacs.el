@@ -59,8 +59,13 @@
 (add-to-list 'display-buffer-alist
              '("*shell*" display-buffer-same-window)
              )
- (add-to-list 'display-buffer-alist '("*grep" (display-buffer-reuse-window
+;;(add-to-list 'display-buffer-alist
+;;             '("*info*" display-buffer-same-window)
+;;             ) ;; doesn't work for info, which is a wildcard-buffer. Same for *Man*
+
+(add-to-list 'display-buffer-alist '("*grep" (display-buffer-reuse-window
                                                display-buffer-same-window)))
+(setq-default Man-notify-method 'pushy)
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;; OS Specific Settings ;
@@ -204,6 +209,10 @@
   '(progn
      (define-key c-mode-map (kbd "<M-RET>") 'c-indent-new-comment-line)
      (define-key c++-mode-map (kbd "<M-RET>") 'c++-indent-new-comment-line)
+
+     ;; Map help key to man, which works for c function references
+     (define-key c-mode-map (kbd "C-h f") 'man)
+
      )
   )
 
@@ -314,7 +323,13 @@ With argument ARG, do this that many times."
   ;;  (set-face-background 'cperl-hash-face "wheat")
   )
 
-;; Search all open buffers
+;; cperl help shortcut (requires installation of perl-doc package)
+(eval-after-load "cperl-mode"
+  '(progn
+     (define-key cperl-mode-map (kbd "C-h f") 'cperl-perldoc)
+     ))
+
+;; Search all open buffers                                    
 (defun my-multi-occur-in-matching-buffers (regexp &optional allbufs)
   "Show all lines matching REGEXP in all buffers."
   (interactive (occur-read-primary-args))
@@ -776,6 +791,10 @@ With argument ARG, do this that many times."
   )
 
 (use-package yaml-mode :ensure t :mode "\\.yaml\\'")
+
+(use-package perl6-mode
+  :ensure t
+  :defer t)
 
 (message "emacs.el has completed")
 
