@@ -154,7 +154,7 @@
             map))
 ;; OSX Specific Bindings
 (if (string-equal system-type "darwin")
-      (global-set-key (kbd "<S-<clear>>") 'numpad-nav-mode) ; Mac OS X
+    (global-set-key (kbd "<clear>") 'numpad-nav-mode) ; Mac OS X
   (global-set-key (kbd "<pause>") 'numpad-nav-mode) ; Use 'Pause' key for everyone else
   )
 
@@ -194,7 +194,9 @@
 ;; Go to line
 (global-set-key "\C-l" 'goto-line)
 (global-set-key (kbd "<Scroll_Lock>") 'goto-line) ;; Quick-button, for keyboards that have it
-
+(if (string-equal system-type "darwin")
+    (global-set-key (kbd "C-<clear>") 'goto-line) ;; This was a default binding to <clear>, which we'll move to a modifier
+    )
 ;; Switch Buffers
 (global-set-key (kbd "<C-tab>") 'other-window)
 (global-set-key (kbd "<C-S-tab>") 'other-window)
@@ -814,3 +816,16 @@ With argument ARG, do this that many times."
 
 ;; Make gc pauses faster by decreasing the threshold.
 (setq gc-cons-threshold (* 2 1000 1000))
+
+;; Toggle a dedicated window
+(defun toggle-window-dedicated ()
+  "Control whether or not Emacs is allowed to display another buffer in current window."
+  (interactive)
+  (message
+   (if (let (window (get-buffer-window (current-buffer)))
+         (set-window-dedicated-p window (not (window-dedicated-p window))))
+         "%s: Can't touch this!"
+         "%s is up for grabs.")
+       (current-buffer))
+  )
+(global-set-key (kbd "C-c t") 'toggle-window-dedicated)

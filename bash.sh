@@ -1,3 +1,4 @@
+#!/bin/bash
 ####
 # Common functions
 #
@@ -15,7 +16,13 @@ function fif() {
 alias ff="find . -type f -name"
 
 # Shortcut to paginate make output while preserving color codings
-makeless() {
-    unbuffer make $@ |& less -r
+function makeless() {
+    unbuffer make $@ 2>&1 | less -r
 }
 
+function mkcd() {
+  mkdir $1 && cd $1
+}
+
+# Docker aliases
+alias dc="docker-compose"
