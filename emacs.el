@@ -792,7 +792,7 @@ With argument ARG, do this that many times."
 
 (use-package yaml-mode :ensure t :mode "\\.yaml\\'")
 
-(use-package perl6-mode
+(use-package raku-mode
   :ensure t
   :defer t)
 
