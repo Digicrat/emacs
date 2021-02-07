@@ -135,29 +135,28 @@
   )
 )
 
-;;; EXPERIMENTAL
 ;; Num Pad Navigation Mode (test) - DEBUG IN PROGRESS< keybindings not working
-;(define-minor-mode numpad-nav "Toggle Numpad navigation of frames"
-   ;; The initial value.
-;      :init-value nil
-      ;; The indicator for the mode line.
-;      :lighter " KpNav"
-      ;; Make it a global mode
-;      :global
-      ;; The minor mode bindings.
-;      :keymap
-      
-;      '(([kp-4] . windmove-left)
-;        ([kp-6] . windmove-right)
-;        ([kp-8] . windmove-up)
-;        ([kp-2] . windmove-down)
-;        )   
-;      :group 'nav)
-;(global-set-key (kbd "<kp-4>") 'windmove-left)
-;(global-set-key (kbd "<kp-6>") 'windmove-right)
-;(global-set-key (kbd "<kp-8>") 'windmove-up)
-;(global-set-key (kbd "<kp-2>") 'windmove-down)
-;;;; END EXPERIMENTAL
+(define-minor-mode numpad-nav-mode
+  "Toggle Numpad navigation of frames"
+  nil  ;; Initial value
+  :lighter " NvOn"  ;; Or maybe KpNav?  (This is the modeline)
+  :global t ;; Make it a global minor-mode
+  :keymap (let ((map (make-sparse-keymap)))
+            ;; 'Arrow' keys
+            (define-key map (kbd "<kp-4>") 'windmove-left)
+            (define-key map (kbd "<kp-6>") 'windmove-right)
+            (define-key map (kbd "<kp-8>") 'windmove-up)
+            (define-key map (kbd "<kp-2>") 'windmove-down)
+
+            ;; Eyebrowse
+            (define-key map (kbd "<kp-1>") 'eyebrowse-prev-window-config)
+            (define-key map (kbd "<kp-3>") 'eyebrowse-next-window-config)
+            map))
+;; OSX Specific Bindings
+(if (string-equal system-type "darwin")
+    (global-set-key (kbd "<clear>") 'numpad-nav-mode) ; Mac OS X
+  (global-set-key (kbd "<pause>") 'numpad-nav-mode) ; Use 'Pause' key for everyone else
+  )
 
 ;; Enable CUA mode (traditional copy-cut-select keyboard shortcuts)
 (cua-mode t)
@@ -194,7 +193,10 @@
 
 ;; Go to line
 (global-set-key "\C-l" 'goto-line)
-
+(global-set-key (kbd "<Scroll_Lock>") 'goto-line) ;; Quick-button, for keyboards that have it
+(if (string-equal system-type "darwin")
+    (global-set-key (kbd "C-<clear>") 'goto-line) ;; This was a default binding to <clear>, which we'll move to a modifier
+    )
 ;; Switch Buffers
 (global-set-key (kbd "<C-tab>") 'other-window)
 (global-set-key (kbd "<C-S-tab>") 'other-window)
@@ -649,8 +651,9 @@ With argument ARG, do this that many times."
            )
          ))
 
+(setq org-table-tab-jumps-over-hlines nil)
 
-) ;;;; End Org-mode cusotmizations
+) ;;;; End Org-mode customizations
 
 ;; The following packages require emacs 25+
 (when (>= emacs-major-version 25) 
@@ -795,8 +798,34 @@ With argument ARG, do this that many times."
 (use-package raku-mode
   :ensure t
   :defer t)
+(use-package dockerfile-mode
+  :ensure t :defer t
+  )
+
+;; File encoding utility/aliases
+(defun dos2unix()
+    (interactive)
+  (set-buffer-file-coding-system 'utf-8-unix)
+  )
+(defun unix2dos()
+    (interactive)
+  (set-buffer-file-coding-system 'dos)
+  )
 
 (message "emacs.el has completed")
 
 ;; Make gc pauses faster by decreasing the threshold.
 (setq gc-cons-threshold (* 2 1000 1000))
+
+;; Toggle a dedicated window
+(defun toggle-window-dedicated ()
+  "Control whether or not Emacs is allowed to display another buffer in current window."
+  (interactive)
+  (message
+   (if (let (window (get-buffer-window (current-buffer)))
+         (set-window-dedicated-p window (not (window-dedicated-p window))))
+         "%s: Can't touch this!"
+         "%s is up for grabs.")
+       (current-buffer))
+  )
+(global-set-key (kbd "C-c t") 'toggle-window-dedicated)
