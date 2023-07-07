@@ -67,6 +67,17 @@
                                                display-buffer-same-window)))
 (setq-default Man-notify-method 'pushy)
 
+;; And *grep* should open in same window as well
+;; FIXME: But should reuse a buffer if visible in current frame
+;;(add-to-list 'display-buffer-alist
+;;             '("*grep*" display-buffer-same-window))
+
+;; Experimental
+;;(use-package shackle-mode :ensure t :config
+;;  
+;;  (shackle-mode)
+;;  )
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;; OS Specific Settings ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -78,7 +89,7 @@
   (setq mac-option-modifier 'meta)
 
   ;; Guard for AquaMacs vs standard Emacs
-  (when (boundp 'aquamacs-version)
+  (if (boundp 'aquamacs-version) (progn
     (define-key osx-key-mode-map [home] 'beginning-of-line)
     (define-key osx-key-mode-map [end] 'end-of-line)
     (define-key osx-key-mode-map (kbd "C-<left>") 'backward-word)
@@ -90,6 +101,28 @@
     (load "btt/btt.el")
     
     )
+    (progn ;; else
+      (global-set-key (kbd "<home>") 'move-beginning-of-line)
+      (global-set-key (kbd "<end>") 'move-end-of-line)
+      )
+    )
+
+  ;; Ensure exec-path matches system PATH
+  (defun set-exec-path-from-shell-PATH ()
+    "Set up Emacs' `exec-path' and PATH environment variable to match
+that used by the user's shell.
+
+This is particularly useful under Mac OS X and macOS, where GUI
+apps are not started from a shell."
+    (interactive)
+    (let ((path-from-shell (replace-regexp-in-string
+                            "[ \t\n]*$" "" (shell-command-to-string
+                                            "$SHELL --login -c 'echo $PATH'"
+                                            ))))
+      (setenv "PATH" path-from-shell)
+      (setq exec-path (split-string path-from-shell path-separator))))
+
+  (set-exec-path-from-shell-PATH)
 
 ) ;; End OSX/Aquamcs
 
@@ -167,6 +200,10 @@
 
 ;; Use spaces instead of tabs by default
 (setq-default indent-tabs-mode nil)
+
+;; Indentation Style (a recent Emacs version has apparently changed the defualts here)
+(setq c-default-style "linux"
+      c-basic-offset 4)
 
 ;; Show info when matching paren is off screen
 ;; See: https://emacs.stackexchange.com/questions/28525/error-running-timer-show-paren-function-when-displaying-matching-line-in-messa
@@ -340,13 +377,17 @@ With argument ARG, do this that many times."
 
 
 ;; Magit Configuration
-; Fix Diff Highlight Colors
-(eval-after-load 'magit
-  '(progn
-     (set-face-foreground 'magit-diff-add "green3")
-     (set-face-foreground 'magit-diff-del "red3")
-     (unless window-system
-       (set-face-background 'magit-item-highlight "black"))))
+(use-package magit
+  :bind (("C-x g" . magit-status)
+         ("C-x C-g" . magit-status))
+  )
+;; ; Fix Diff Highlight Colors -- This appears to be deprecated/harmful in latest versions
+;; (eval-after-load 'magit
+;;   '(progn
+;;      (set-face-foreground 'magit-diff-add "green3")
+;;      (set-face-foreground 'magit-diff-del "red3")
+;;      (unless window-system
+;;        (set-face-background 'magit-item-highlight "black"))))
 
 ;; Installs keybindings to shift betwen windows
 (global-set-key (kbd "C-c <left>")  'windmove-left)
@@ -427,7 +468,7 @@ With argument ARG, do this that many times."
 ;; Compilation Mode
 (setq compilation-scroll-output "first-error") ; doesn't seem to work? Does cause us to scroll to end though.
 
-; Jump to first error
+; Jump to first error -- causes emacs to freeze in Tramp-mode (resolve by killing associated ssh)
 ;(setq compilation-auto-jump-to-first-error 1)
 ;(setq compilation-auto-jump-to-first-error nil)
 ;(setq compilation-skip-threshold 2)
@@ -504,7 +545,7 @@ With argument ARG, do this that many times."
 (define-key org-mode-map (kbd "M-,") 'org-mark-ring-goto) ;; org-mode version of tags push/pop
 
 ;; Refile across files
-(setq org-refile-targets '((org-agenda-files :maxlevel . 3)))
+(setq org-refile-targets '((nil :maxlevel . 3) (org-agenda-files :maxlevel . 3)))
 
 ;; Automatically insert timestamp when a TODO is toggled to the CLOSED state
 ;;   NOTE: Disabled for now ... this is likely going to be useful only in selected files.
@@ -519,9 +560,10 @@ With argument ARG, do this that many times."
 ;; Don't fold headings by default on startup
 (setq org-startup-folded nil)
 
-;; Truncate lines at start.  (This should be default, but for some reason isn't)
-;; FIXME: Not working. Alway starting without truncation (wordwrap mode) for some reason ....
-;;(setq org-startup-truncated t)
+;; Truncate lines at start (none of these are working; at least for Aquamacs)
+;;(setq org-startup-truncated nil)
+;;(set-default 'truncate-lines nil)
+;;(global-visual-line-mode)
 
 ;; Customize formatting appearance
 ;; FIXME: This is an Aquamacs-specific issue.  On other machines, bold font shows normally
@@ -661,6 +703,15 @@ With argument ARG, do this that many times."
 ;;; PHP Mode
 (use-package php-mode :ensure t :mode "\\.php\\'")
 
+;; Python Mode (enhanced)
+;;(use-package elpy :ensure t :mode "\\.py\\'"
+  ;; Python VirtualEnv required for full functionality.  To install:
+  ;;  pip3 install virtualenv jedi
+  
+  ;; Configure for Python3.  Usage of Jupyter is recommended instead if using interactive python (TODO: Experiment with this)
+;;  (setq python-shell-interpreter "python3" python-shell-interpreter-args "-1")
+;;  )
+
 ;; Better unique buffer names (ie: Makefile:a instead of Makefile<2>
 (use-package uniquify-files :ensure t
   :defer 2  ;; Defer loading to optimize startup
@@ -676,7 +727,7 @@ With argument ARG, do this that many times."
   ;; Use default and copy jar file there. If alt location, use the following in .emacs
   ;;(setq plantuml-jar-path "/path/to/plantuml.jar")
   (setq org-plantuml-jar-path plantuml-jar-path)
-  
+
   ;; Attempt to Download if not existing
   (if (not (file-exists-p plantuml-jar-path))
       ;; Auto-download disabled due to prompt hanging emacs on startup
@@ -829,3 +880,205 @@ With argument ARG, do this that many times."
        (current-buffer))
   )
 (global-set-key (kbd "C-c t") 'toggle-window-dedicated)
+
+
+;; Table Copy/Paste Experiment (TODO: Move up to org-tables section)
+;; Based on https://emacs.stackexchange.com/questions/64177/how-do-i-copy-the-content-of-a-cell-in-org-mode-table
+(defun org-table-yank-cell ()
+  (interactive)
+  (when (org-at-table-p)
+    (kill-new
+     (string-trim
+      (substring-no-properties(org-table-get-field)))))
+  )
+
+;; TODO: If this works, map to S-M C
+;; TODO: Write to minibuf message: "Copied $x"
+;; (defun org-table-copy-cell ()
+;;   (interactive)
+;;   (when (org-at-table-p)
+;;     (let tmp-cell (string-trim
+;;        (substring-no-properties(org-table-get-field))
+;;            )
+;;     (org-table-yank-cell)
+;;     (with-temp-buffer
+;;       (insert (current-kill 1) )
+;;       (clipboard-kill-region (point-min) (point-max))
+;;       )
+;;      )
+;;     )
+;;   )
+
+;; (defun org-table-copy-cell ()
+;;   (interactive)
+;;     (org-table-yank-cell)
+;;     (with-temp-buffer
+;;       ;;(insert (current-kill 1) )
+;;       (yank)
+;;       (clipboard-kill-region (point-min) (point-max))
+;;       )
+;; ;;     )
+;;     )
+;; (setq x-select-enable-clipboard nil) ;; default nil in aquamcs, true in x11?
+ (defun copy-current-kill-to-clipboard ()
+   (interactive)
+   (x-select-text (current-kill 0)))
+
+
+(use-package raku-mode :ensure t)
+
+
+;; TODO: Add here impactient-mode for HTML + Markdown previews
+;; TODO: Look at skewer-mode -- interactive browser/JS editing
+
+;; emacs-livedown - another approach for live-preview of files - https://github.com/shime/emacs-livedown
+(load "emacs-livedown/livedown.el")
+;; livedown-preview ... doesn't seem to be working.  Probably because it won't work for tramp-mode files
+
+;; Function to create/insert screnshots in org-mode.  Should work for OSX+Linux. Windows TOOD
+;; Courtesy of https://stackoverflow.com/a/31868530/1949430
+(defun screenshot-my-org ()
+  "Take a screenshot into a time stamped unique-named file in the
+same directory as the org-buffer and insert a link to this file."
+  (interactive)
+  (org-display-inline-images)
+  (setq filename
+        (concat
+         (make-temp-name
+          (concat (file-name-nondirectory (buffer-file-name))
+                  "_imgs/"
+                  (format-time-string "%Y%m%d_%H%M%S_")) ) ".png"))
+  (unless (file-exists-p (file-name-directory filename))
+    (make-directory (file-name-directory filename)))
+  ; take screenshot
+  (if (eq system-type 'darwin)
+      (call-process "screencapture" nil nil nil "-i" filename))
+  (if (eq system-type 'gnu/linux)
+      (call-process "import" nil nil nil filename))
+  ; insert into file if correctly taken
+  (if (file-exists-p filename)
+    (insert (concat "[[file:" filename "]]"))))
+
+(setq org-image-actual-width t)
+(setq org-image-actual-width '(300))
+(setq org-image-actual-width (/ (display-pixel-width) 3))
+(print org-image-actual-width)
+(print system-configuration-features)
+
+;; Markdown Preview + HTTP Server
+(setq server-port 9080)
+
+
+(defun compile-in-dir (dir command)
+  (interactive "DCompile in directory: \nsCommand: ")
+  (let ((default-directory dir))
+    (compile command)))
+
+;; Don't save anything before compiling
+(setq compilation-save-buffers-predicate 'ignore)
+
+;; ;; Typescript Tide Mode
+;; (use-package tide :ensure t
+;;   :config
+;;   :after (typescript-mode company flycheck)
+;;   :hook ((typescript-mode . tide-setup)
+;;          (typescript-mode . tide-hl-identifier-mode)
+;;          (before-save . tide-format-before-save)))
+;;   (defun setup-tide-mode ()
+;;     (interactive)
+;;     (tide-setup)
+;;     (flycheck-mode +1)
+;;     (setq flycheck-check-syntax-automatically '(save mode-enabled))
+;;     (eldoc-mode +1)
+;;     (tide-hl-identifier-mode +1)
+;;     ;; company is an optional dependency. You have to
+;;     ;; install it separately via package-install
+;;     ;; `M-x package-install [ret] company`
+;;     (company-mode +1))
+
+;;   ;; aligns annotation to the right hand side
+;;   (setq company-tooltip-align-annotations t)
+
+;;   ;; formats the buffer before saving
+;;   (add-hook 'before-save-hook 'tide-format-before-save)
+
+;;   (add-hook 'typescript-mode-hook #'setup-tide-mode)
+
+;;   (setq exec-path (append exec-path '("/sw/bin")))
+;; )
+
+;; TODO: Or enable this only for selected modes, ie: js tide mode
+;; flycheck seems to be working neatly (if inconsistently) for python, but not JS
+(global-flycheck-mode)
+
+
+;;;; LSP Mode - Language Server
+(use-package lsp-mode
+  :init
+  ;; set prefix for lsp-command-keymap (few alternatives - "C-l", "C-c l")
+  (setq lsp-keymap-prefix "C-c l")
+  :hook (;; replace XXX-mode with concrete major-mode(e. g. python-mode)
+        ; (XXX-mode . lsp-deferred)
+         ;; if you want which-key integration
+         (lsp-mode . lsp-enable-which-key-integration))
+  :commands lsp)
+
+;; optionally
+(use-package lsp-ui :commands lsp-ui-mode)
+;; if you are helm user
+(use-package helm-lsp :commands helm-lsp-workspace-symbol)
+
+; (use-package lsp-treemacs :commands lsp-treemacs-errors-list)
+
+;; optionally if you want to use debugger
+; (use-package dap-mode)
+;; (use-package dap-LANGUAGE) to load the dap adapter for your language
+
+;; optional if you want which-key integration -- TODO/doesn't work
+(use-package which-key
+    :config
+    (which-key-mode))
+
+;; Emacs 27 Bugfix
+(add-hook 'js-mode-hook
+          (function (lambda ()
+                      (setq indent-tabs-mode nil
+                            ))))
+
+
+;; Insert image from clipboard into org document
+;; https://zzamboni.org/post/how-to-insert-screenshots-in-org-documents-on-macos/
+;; Mac: Grab screenshot (ie: Cmd-Shift-5 or Cmd-Shift-4) followed by C-M-y (ctrl-opt-Y)
+  (use-package org-download
+    :after org
+    :defer nil
+    :custom
+    (org-download-method 'directory)
+    (org-download-image-dir "images")
+    (org-download-heading-lvl nil)
+    (org-download-timestamp "%Y%m%d-%H%M%S_")
+    (org-image-actual-width 300)
+    (org-download-screenshot-method "/usr/local/bin/pngpaste %s")
+    :bind
+    ("C-M-y" . org-download-screenshot)
+    :config
+    (require 'org-download))
+
+;; org-mode automatic image sizing (by command or window resize)
+(defun org-image-resize (frame)
+  (when (derived-mode-p 'org-mode)
+      (setq org-image-actual-width (window-pixel-width))
+      (org-redisplay-inline-images)))
+(add-hook 'window-size-change-functions 'org-image-resize)
+
+;; org-refile with paths to all open files (run org-refile-targets-all-files to update listing)
+(setq org-refile-use-outline-path 'file)
+(setq org-outline-path-complete-in-steps t)
+;; TODO: See https://lists.gnu.org/archive/html/emacs-orgmode/2019-12/msg00386.html for more ... couldn't get working
+
+
+;; Show search count in mini-buffer on search
+(setq isearch-lazy-count t)
+
+;; Mermaid (PlantUML alternative)
+;; TODO
