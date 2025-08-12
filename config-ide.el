@@ -6,17 +6,20 @@
 
 ;; Show info when matching paren is off screen
 ;; See: https://emacs.stackexchange.com/questions/28525/error-running-timer-show-paren-function-when-displaying-matching-line-in-messa
-;; (defadvice show-paren-function
-;;       (after show-matching-paren-offscreen activate)
-;;       "If the matching paren is offscreen, show the matching line in the
-;;         echo area. Has no effect if the character before point is not of
-;;         the syntax class ')'."
-;;       (interactive)
-;;       (let* ((cb (char-before (point)))
-;;              (matching-text (and cb
-;;                                  (char-equal (char-syntax cb) ?\) )
-;;                                  (blink-matching-open))))
-;;         ))
+;; Edited via ChatGPT to resolve warning
+(defadvice show-paren-function
+  (after show-matching-paren-offscreen activate)
+  "If the matching paren is offscreen, show the matching line in the
+  echo area. Has no effect if the character before point is not of
+  the syntax class ')'."
+  (interactive)
+  (let* ((cb (char-before (point))))
+    (when (and cb
+               (char-equal (char-syntax cb) ?\) )
+               (blink-matching-open))
+      ;; Add your code here for what to do when the condition is true
+      ))
+  )
 
 ;;; Map indent-new-comment-line to match org-mode list mapping M-RET
 ;; For c/c++ modes

@@ -1,5 +1,8 @@
 ;; Workspace organization & Navigation (including eyebrowse, bookmarks, session management, and window re-arrangement
 
+;; Tramp-mode - allow simpler syntax to navigate/open tramp buffers
+(customize-set-variable 'tramp-syntax 'simplified)
+
 ;; Package to easily rearrange splits in a frame (ie: rotate a split)
 (use-package transpose-frame :ensure t);
 

@@ -73,277 +73,11 @@
 ;;(add-to-list 'display-buffer-alist
 ;;             '("*grep*" display-buffer-same-window))
 
-;; Experimental
-;;(use-package shackle-mode :ensure t :config
-;;  
-;;  (shackle-mode)
-;;  )
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;; OS Specific Settings ;
-;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-;; OSX Specific Bindings
-(when (string-equal system-type "darwin") ; Mac OS X
-
-  ;; Force option key as meta. Somehow this is no longer happening as default
-  (setq mac-option-modifier 'meta)
-
-  ;; Guard for AquaMacs vs standard Emacs
-  (if (boundp 'aquamacs-version) (progn
-    (define-key osx-key-mode-map [home] 'beginning-of-line)
-    (define-key osx-key-mode-map [end] 'end-of-line)
-    (define-key osx-key-mode-map (kbd "C-<left>") 'backward-word)
-    (define-key osx-key-mode-map (kbd "C-<right>") 'forward-word)
-    
-    ;; BetterTouchTool Integration
-    ;; This will work with standard Emacs in GUI mode, but not commandline.
-    ;;  So to keep things simple, we'll only enable it for Aquamacs which can always use it.
-    (load "btt/btt.el")
-    
-    )
-    (progn ;; else
-      (global-set-key (kbd "<home>") 'move-beginning-of-line)
-      (global-set-key (kbd "<end>") 'move-end-of-line)
-      )
-    )
-
-  ;; Ensure exec-path matches system PATH
-  (defun set-exec-path-from-shell-PATH ()
-    "Set up Emacs' `exec-path' and PATH environment variable to match
-that used by the user's shell.
-
-This is particularly useful under Mac OS X and macOS, where GUI
-apps are not started from a shell."
-    (interactive)
-    (let ((path-from-shell (replace-regexp-in-string
-                            "[ \t\n]*$" "" (shell-command-to-string
-                                            "$SHELL --login -c 'echo $PATH'"
-                                            ))))
-      (setenv "PATH" path-from-shell)
-      (setq exec-path (split-string path-from-shell path-separator))))
-
-  (set-exec-path-from-shell-PATH)
-
-) ;; End OSX/Aquamcs
-
-;; Native-Windows-Specific Settings
-(when (string-equal system-type "windows-nt")
-  (message "Loading Windows-specific Settings")
-
-  ;; Force UNIX-style line endings by default
-  (setq-default buffer-file-coding-system 'utf-8-unix)
-  
-  ;; Bash
-  (setq wsl-bash-path "C:/Windows/System32/bash.exe")
-  (when (file-exists-p wsl-bash-path)
-    (message "Configuring shell for WSL Bash")
-
-    ;; Use WSL Bash as default shell.  NOTE: Colors do not always show
-    ;;  up correctly and/or require explicitly enabling for program
-    ;;  (ie: ls --color=always)
-    (setq explicit-shell-file-name wsl-bash-path)
-
-    ;; Disable Echo
-    (setq comint-process-echoes t)
-    )
-  )
-
-;; Linux Specific Settings
-(when (string-equal system-type "gnu/linux")
-  (message "Loading Linux-specific Settings")
-  
-  ;; WSL Specific Settings
-  (when (string-match "Linux.*Microsoft.*Linux" 
-                      (shell-command-to-string "uname -a"))
-    (message "Loading WSL Specific Settings")
-
-    (setq
-     cmdExeBin"/mnt/c/Windows/System32/cmd.exe"
-     cmdExeArgs '("/c" "start" "") )
-    (setq
-     browse-url-generic-program  cmdExeBin
-     browse-url-generic-args     cmdExeArgs
-     browse-url-browser-function 'browse-url-generic
-    )
-  )
-)
-
-;; Num Pad Navigation Mode (test) - DEBUG IN PROGRESS< keybindings not working
-(define-minor-mode numpad-nav-mode
-  "Toggle Numpad navigation of frames"
-  nil  ;; Initial value
-  :lighter " NvOn"  ;; Or maybe KpNav?  (This is the modeline)
-  :global t ;; Make it a global minor-mode
-  :keymap (let ((map (make-sparse-keymap)))
-            ;; 'Arrow' keys
-            (define-key map (kbd "<kp-4>") 'windmove-left)
-            (define-key map (kbd "<kp-6>") 'windmove-right)
-            (define-key map (kbd "<kp-8>") 'windmove-up)
-            (define-key map (kbd "<kp-2>") 'windmove-down)
-
-            ;; Eyebrowse
-            (define-key map (kbd "<kp-1>") 'eyebrowse-prev-window-config)
-            (define-key map (kbd "<kp-3>") 'eyebrowse-next-window-config)
-            map))
-;; OSX Specific Bindings
-(if (string-equal system-type "darwin")
-    (global-set-key (kbd "<clear>") 'numpad-nav-mode) ; Mac OS X
-  (global-set-key (kbd "<pause>") 'numpad-nav-mode) ; Use 'Pause' key for everyone else
-  )
-
-;; Enable CUA mode (traditional copy-cut-select keyboard shortcuts)
-(cua-mode t)
-
-;; Matching paren highlighting
-(show-paren-mode 1)
-(column-number-mode 1)
-
-;; Use spaces instead of tabs by default
-(setq-default indent-tabs-mode nil)
-
-;; Indentation Style (a recent Emacs version has apparently changed the defualts here)
-(setq c-default-style "linux"
-      c-basic-offset 4)
-
-;; Show info when matching paren is off screen
-;; See: https://emacs.stackexchange.com/questions/28525/error-running-timer-show-paren-function-when-displaying-matching-line-in-messa
-(defadvice show-paren-function
-      (after show-matching-paren-offscreen activate)
-      "If the matching paren is offscreen, show the matching line in the
-        echo area. Has no effect if the character before point is not of
-        the syntax class ')'."
-      (interactive)
-      (let* ((cb (char-before (point)))
-             (matching-text (and cb
-                                 (char-equal (char-syntax cb) ?\) )
-                                 (blink-matching-open))))
-        ))
-
-
-;; Allow desktop-save to restore TRAMP-mode buffers
-(setq desktop-files-not-to-save "^$")
-
-;; And set buffers (after the first 10) to be restored in the background to speed things up
-(setq desktop-restore-eager 10)
-
 ;;;;;;;;;;;; Custom Commands and Aliases ;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-;; Custom command to add a shortcut for Find-in-Files aka rgrep, untested
-(global-set-key (kbd "M-s")  'rgrep)
-
-;; Go to line
-(global-set-key "\C-l" 'goto-line)
-(global-set-key (kbd "<Scroll_Lock>") 'goto-line) ;; Quick-button, for keyboards that have it
-(if (string-equal system-type "darwin")
-    (global-set-key (kbd "C-<clear>") 'goto-line) ;; This was a default binding to <clear>, which we'll move to a modifier
-    )
-;; Switch Buffers
-(global-set-key (kbd "<C-tab>") 'other-window)
-(global-set-key (kbd "<C-S-tab>") 'other-window)
-
-;; Comment/Uncomment Region (note: may change to a different key later)
-(global-set-key (kbd "<f3>") 'comment-region)
-(global-set-key (kbd "<S-f3>") 'uncomment-region)
-
-;;; Map indent-new-comment-line to match org-mode list mapping M-RET
-;; For c/c++ modes
-(eval-after-load "cc-mode"
-  '(progn
-     (define-key c-mode-map (kbd "<M-RET>") 'c-indent-new-comment-line)
-     (define-key c++-mode-map (kbd "<M-RET>") 'c++-indent-new-comment-line)
-
-     ;; Map help key to man, which works for c function references
-     (define-key c-mode-map (kbd "C-h f") 'man)
-
-     )
-  )
-
-;; Bookmarks Feature
-(use-package bm :ensure t
-  :config
-
-  ;; Boookmarks in margin
-  (global-set-key (kbd "<left-fringe> <mouse-5>") 'bm-next-mouse)
-  (global-set-key (kbd "<left-fringe> <mouse-4>") 'bm-previous-mouse)
-  (global-set-key (kbd "<left-fringe> <mouse-1>") 'bm-toggle-mouse)
-  (setq bm-marker 'bm-marker-right) ;; Do we want this?
-
-  ;; Bookmarks style configuration
-  (setq bm-highlight-style 'bm-highlight-only-line)
-
-  ;; Bookmarks (TextPad / M$ Visual Studio style) key setup.
-  (global-set-key (kbd "<C-f2>") 'bm-toggle)
-  (global-set-key (kbd "<f2>") 'bm-next)
-  (global-set-key (kbd "<S-f2>") 'bm-previous)
-  (global-set-key (kbd "<M-f2>") 'bm-bookmark-show-annotation) ;; Maybe change from Meta to Cmd?
-  (global-set-key (kbd "<M-S-f2>") 'bm-bookmark-annotate)
-  (global-set-key (kbd "<A-f2>") 'bm-show-all)
-
-  ;; Bookmark bindings for cases where F-keys don't work reliably
-  (global-set-key (kbd "M-O j") 'bm-toggle)  ; Mac Num * key
-  (global-set-key (kbd "M-O k") 'bm-next) ; Mac Num +
-  (global-set-key (kbd "M-O m") 'bm-previous); Mac Num -
-  (global-set-key (kbd "M-O M") 'bm-bookmark-annotate); Mac Num Enter
-  (global-set-key (kbd "M-O n") 'bm-bookmark-show-annotation); Mac Num -
-
-  ;;; Setup bookmark persistence
-  ;; save bookmarks
-  (setq-default bm-buffer-persistence t)
-
-  ;; Loading the repository from file when on start up.
-  (add-hook 'after-init-hook 'bm-repository-load)
-
-  ;; Saving bookmarks
-  (add-hook 'kill-buffer-hook #'bm-buffer-save)
-
-  ;; Saving the repository to file when on exit.
-  ;; kill-buffer-hook is not called when Emacs is killed, so we
-  ;; must save all bookmarks first.
-  (add-hook 'kill-emacs-hook #'(lambda nil
-                                 (bm-buffer-save-all)
-                                 (bm-repository-save)))
-
-  ;; The `after-save-hook' is not necessary to use to achieve persistence,
-  ;; but it makes the bookmark data in repository more in sync with the file
-  ;; state.
-  (add-hook 'after-save-hook #'bm-buffer-save)
-
-  ;; Restoring bookmarks
-  (add-hook 'find-file-hooks   #'bm-buffer-restore)
-  (add-hook 'after-revert-hook #'bm-buffer-restore)
-
-  ;; The `after-revert-hook' is not necessary to use to achieve persistence,
-  ;; but it makes the bookmark data in repository more in sync with the file
-  ;; state. This hook might cause trouble when using packages
-  ;; that automatically reverts the buffer (like vc after a check-in).
-  ;; This can easily be avoided if the package provides a hook that is
-  ;; called before the buffer is reverted (like `vc-before-checkin-hook').
-  ;; Then new bookmarks can be saved before the buffer is reverted.
-  ;; Make sure bookmarks is saved before check-in (and revert-buffer)
-  (add-hook 'vc-before-checkin-hook #'bm-buffer-save)
-)
-
-;; Non-copy delete word
-(defun delete-word (arg)
-  "Delete characters backward until encountering the beginning of a word.
-With argument ARG, do this that many times."
-  (interactive "p")
-  (delete-region (point) (progn (backward-word arg) (point))))
-(global-set-key (kbd "<C-backspace>") 'delete-word)
-
-;; Diff Tools
-;(use-package ediff-trees)
-;(global-set-key (kbd "s-SPC") 'ediff-trees-examine-next)
-;(global-set-key (kbd "S-s-SPC") 'ediff-trees-examine-previous)
 
 ;;;;;;;;;;;;;; Preferences ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-;; Auto Reload Tags files without prompt
-(setq-default tags-revert-without-query t)
-
-;; Show Current Function Name in Buffer
-(which-function-mode t)
 
 ;; .mak files should use Makefile mode
 (add-to-list 'auto-mode-alist '("\\.mak\\'" . makefile-mode))
@@ -372,42 +106,6 @@ With argument ARG, do this that many times."
      (define-key cperl-mode-map (kbd "C-h f") 'cperl-perldoc)
      ))
 
-;; Search all open buffers                                    
-(defun my-multi-occur-in-matching-buffers (regexp &optional allbufs)
-  "Show all lines matching REGEXP in all buffers."
-  (interactive (occur-read-primary-args))
-  (multi-occur-in-matching-buffers ".*" regexp))
-(global-set-key (kbd "s-s") 'my-multi-occur-in-matching-buffers)
-
-
-;; Magit Configuration
-(use-package magit
-  :bind (("C-x g" . magit-status)
-         ("C-x C-g" . magit-status))
-  )
-;; ; Fix Diff Highlight Colors -- This appears to be deprecated/harmful in latest versions
-;; (eval-after-load 'magit
-;;   '(progn
-;;      (set-face-foreground 'magit-diff-add "green3")
-;;      (set-face-foreground 'magit-diff-del "red3")
-;;      (unless window-system
-;;        (set-face-background 'magit-item-highlight "black"))))
-
-;; Installs keybindings to shift betwen windows
-(global-set-key (kbd "C-c <left>")  'windmove-left)
-(global-set-key (kbd "C-c <right>") 'windmove-right)
-(global-set-key (kbd "C-c <up>")    'windmove-up)
-(global-set-key (kbd "C-c <down>")  'windmove-down)
-
-;; CTags Command
-(defun create-tags (dir-name)
-  "Create tags file."
-  (interactive "DDirectory: ")
-  (cd dir-name)
-  (shell-command
-   "find . -name \"*.[chCH]\" -print | etags -"
-  )
-)
 
 ;; ANSI Color Mode
 (autoload 'ansi-color-for-comint-mode-on "ansi-color" nil t)
@@ -458,24 +156,8 @@ With argument ARG, do this that many times."
             (when (string= (file-name-extension buffer-file-name) "dch")
               (l3-rch-mode 1))))
 
-; Automatic (subtle) current line highlighting
-(global-hl-line-mode 1)
-;(set-face-background hl-line-face "gray11")
-;(set-face-foreground 'highlight nil)
-
-;; For xterm colors mode unsupported key bindings:
-(global-set-key (kbd "<select>") 'end-of-line)
 
 
-(global-set-key "\M-H" 'hlt-highlight-symbol)
-
-;; Compilation Mode
-(setq compilation-scroll-output "first-error") ; doesn't seem to work? Does cause us to scroll to end though.
-
-; Jump to first error -- causes emacs to freeze in Tramp-mode (resolve by killing associated ssh)
-;(setq compilation-auto-jump-to-first-error 1)
-;(setq compilation-auto-jump-to-first-error nil)
-;(setq compilation-skip-threshold 2)
 
 ; Always follow symlinks (equivalent to always pressing yes)
 (setq vc-follow-symlinks t)
@@ -606,20 +288,11 @@ With argument ARG, do this that many times."
 )
 )
 
-;; Package to easily rearrange splits in a frame (ie: rotate a split)
-(use-package transpose-frame :ensure t);
-
-
-;; eyebrowse-mode
-(use-package eyebrowse :ensure t
-  :config
-  (eyebrowse-mode t)
-  )
-
 ;; Code Folding
 ;; WARNING: May bind M-arrow keys for structure editing.
 ;;   It doesn't seem to on initial test though.
 ;; DISABLED - In latest version, it interferes with org-mode section folding
+;; NOTICE: TRY origiami-mode instead.  Usage gives deprecation warnings ... keep looking for better solution
 ;; (use-package outline-magic :ensure t :config
 ;;   (add-hook 'outline-mode-hook 
 ;;             (lambda () 
@@ -679,6 +352,9 @@ With argument ARG, do this that many times."
   :mode "\\.md\\'"
   :config
   (define-key markdown-mode-map (kbd "C-c c") 'my-plantuml-preview-current-block)
+
+  ;; TODO: Can we define this in a platform-independent manner?
+  (custom-set-variables '(markdown-command "/usr/local/bin/pandoc"))
   )
 
 (use-package yaml-mode :ensure t :mode "\\.yaml\\'")
@@ -785,43 +461,13 @@ With argument ARG, do this that many times."
     :config
     (which-key-mode))
 
-;; Emacs 27 Bugfix
+;; Emacs 27 Bugfix - TODO: Is this still needed?
 (add-hook 'js-mode-hook
           (function (lambda ()
                       (setq indent-tabs-mode nil
                             ))))
 
 
-;; Insert image from clipboard into org document
-;; https://zzamboni.org/post/how-to-insert-screenshots-in-org-documents-on-macos/
-;; Mac: Grab screenshot (ie: Cmd-Shift-5 or Cmd-Shift-4) followed by C-M-y (ctrl-opt-Y)
-(use-package org-download
-  :ensure t
-    :after org
-    :defer nil
-    :custom
-    (org-download-method 'directory)
-    (org-download-image-dir "images")
-    (org-download-heading-lvl nil)
-    (org-download-timestamp "%Y%m%d-%H%M%S_")
-    (org-image-actual-width 300)
-    (org-download-screenshot-method "/usr/local/bin/pngpaste %s")
-    :bind
-    ("C-M-y" . org-download-screenshot)
-    :config
-    (require 'org-download))
-
-;; org-mode automatic image sizing (by command or window resize)
-(defun org-image-resize (frame)
-  (when (derived-mode-p 'org-mode)
-      (setq org-image-actual-width (window-pixel-width))
-      (org-redisplay-inline-images)))
-(add-hook 'window-size-change-functions 'org-image-resize)
-
-;; org-refile with paths to all open files (run org-refile-targets-all-files to update listing)
-(setq org-refile-use-outline-path 'file)
-(setq org-outline-path-complete-in-steps t)
-;; TODO: See https://lists.gnu.org/archive/html/emacs-orgmode/2019-12/msg00386.html for more ... couldn't get working
 
 
 ;; Show search count in mini-buffer on search
@@ -830,14 +476,31 @@ With argument ARG, do this that many times."
 ;; Mermaid (PlantUML alternative)
 ;; TODO
 
-(use-package cmake-mode :ensure t
-  )
+(use-package cmake-mode :ensure t )
 
 ;;;; Load Additional settings from grouped files
+;; OS-Specific settings
+(load "config-os.el")
+
+;; Keyboard shortcuts and related
+(load "config-keyboard.el")
+
+;; Code formatting/styling
+(load "config-style.el")
+
+;; Workspace organization & Navigation (including eyebrowse, bookmarks, session-management and window re-arrangement
+(load "config-nav.el")
+
 ;; Utiltiy and reference functions
 (load "utils.el")
 
 ;; Load org-mode related settings
 (load "config-org.el")
+
+;; IDE-type setup
+(load "config-ide.el")
+
+;; Git and file comparison tool configuration
+(load "config-versioning.el")
 
 (message "emacs.el has completed")
