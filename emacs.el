@@ -207,7 +207,7 @@
 
 
 ;; The following packages require emacs 25+
-(when (>= emacs-major-version 25) 
+(when (>= emacs-major-version 25) ;; VERIFY If this is still needed?
 
 ;; JSON Parsing/Highlighting
 ;; https://github.com/json-emacs/json-mode
@@ -367,9 +367,9 @@
 ;; Make gc pauses faster by decreasing the threshold.
 (setq gc-cons-threshold (* 2 1000 1000))
 
-
-
-(use-package raku-mode :ensure t)
+(use-package raku-mode
+  :ensure t
+  :defer t)
 
 
 ;; TODO: Add here impactient-mode for HTML + Markdown previews

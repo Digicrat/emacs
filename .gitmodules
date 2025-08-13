@@ -1,9 +1,6 @@
 [submodule "btt"]
 	path = btt
 	url = git@github.com:Digicrat/btt.git
-[submodule "notes/work/projects/gryphon"]
-	path = notes/work/projects/gryphon
-	url = git@gitlab.jhuapl.edu:gryphon/gcommsim.wiki.git
 [submodule "emacs-livedown"]
 	path = emacs-livedown
 	url = https://github.com/shime/emacs-livedown.git
