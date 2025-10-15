@@ -164,31 +164,32 @@
 (put 'downcase-region 'disabled nil)
 
 ;; Helm GTAGS (alternate to tradiitonal tags).  Requires Emacs 24.4+
-(when (or (> emacs-major-version 24) (and (= emacs-major-version 24) (>= emacs-minor-version 4)))
-(use-package helm :ensure t)
-(use-package helm-ag :ensure t
-  :config
-  ;; Prefix with C-u to specify dir
-  (global-set-key (kbd "M-S")  `helm-ag)
-)
-(use-package helm-gtags :ensure t
-  :config
+;; REVISIT: Disabled because 'helm-ag is unavailable'. May require insalling ag? haven't used this in a while.
+;; (when (or (> emacs-major-version 24) (and (= emacs-major-version 24) (>= emacs-minor-version 4)))
+;; (use-package helm :ensure t)
+;; (use-package helm-ag :ensure t
+;;   :config
+;;   ;; Prefix with C-u to specify dir
+;;   (global-set-key (kbd "M-S")  `helm-ag)
+;; )
+;; (use-package helm-gtags :ensure t
+;;   :config
 
-    ;; Enable helm-gtags-mode
-    (add-hook 'c-mode-hook 'helm-gtags-mode)
-    (add-hook 'c++-mode-hook 'helm-gtags-mode)
-    (add-hook 'asm-mode-hook 'helm-gtags-mode)
+;;     ;; Enable helm-gtags-mode
+;;     (add-hook 'c-mode-hook 'helm-gtags-mode)
+;;     (add-hook 'c++-mode-hook 'helm-gtags-mode)
+;;     (add-hook 'asm-mode-hook 'helm-gtags-mode)
 
-    ;; Set key bindings
-    (define-key helm-gtags-mode-map (kbd "M-t") 'helm-gtags-find-tag)
-    (define-key helm-gtags-mode-map (kbd "M-r") 'helm-gtags-find-rtag)
-    (define-key helm-gtags-mode-map (kbd "M-.") 'helm-gtags-find-tag)  ; symbol
-    (define-key helm-gtags-mode-map (kbd "M-g M-p") 'helm-gtags-parse-file)
-    (define-key helm-gtags-mode-map (kbd "C-c <") 'helm-gtags-previous-history)
-    (define-key helm-gtags-mode-map (kbd "C-c >") 'helm-gtags-next-history)
-    (define-key helm-gtags-mode-map (kbd "M-,") 'helm-gtags-pop-stack)
-)
-)
+;;     ;; Set key bindings
+;;     (define-key helm-gtags-mode-map (kbd "M-t") 'helm-gtags-find-tag)
+;;     (define-key helm-gtags-mode-map (kbd "M-r") 'helm-gtags-find-rtag)
+;;     (define-key helm-gtags-mode-map (kbd "M-.") 'helm-gtags-find-tag)  ; symbol
+;;     (define-key helm-gtags-mode-map (kbd "M-g M-p") 'helm-gtags-parse-file)
+;;     (define-key helm-gtags-mode-map (kbd "C-c <") 'helm-gtags-previous-history)
+;;     (define-key helm-gtags-mode-map (kbd "C-c >") 'helm-gtags-next-history)
+;;     (define-key helm-gtags-mode-map (kbd "M-,") 'helm-gtags-pop-stack)
+;; )
+;; )
 
 ;; Use dtrt-indent for auto-detection of indent mode to deal with existing code
 ;; NOTE: Run manually with dtrt-indent-adapt
@@ -376,7 +377,7 @@
 ;; TODO: Look at skewer-mode -- interactive browser/JS editing
 
 ;; emacs-livedown - another approach for live-preview of files - https://github.com/shime/emacs-livedown
-(load "emacs-livedown/livedown.el")
+;; (load "emacs-livedown/livedown.el")  ;; requires iniitalization of submodule and dependency. Revisit when needed.
 ;; livedown-preview ... doesn't seem to be working.  Probably because it won't work for tramp-mode files
 
 
